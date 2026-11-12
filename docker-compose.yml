@@ -1,0 +1,33 @@
+services:
+  core:
+    build: .
+    container_name: core
+    command:
+      - /bin/sh
+      - -c
+      # - python manage.py makemigrations --check --dry-run && python manage.py migrate && python manage.py runserver 0.0.0.0:8000
+      - python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./core:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    container_name: smtp4dev-stackwire
+    restart: always
+    ports:
+      - '5000:80'
+      - '25:25'
+      - '143:143'
+      - '110:110'
+    volumes:
+        - smtp4dev-data:/smtp4dev
+    environment:
+      - ServerOptions__Urls=http://*:80
+      - ServerOptions__HostName=smtp4dev
+
+volumes:
+  smtp4dev-data:
