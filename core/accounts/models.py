@@ -35,6 +35,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     username = models.CharField(max_length=20, null=True, blank=True, unique=True)
     email = models.EmailField(null=True, blank=True, unique=True)
     profile_photo = models.ImageField(blank=True, null=True)
+    bio = models.TextField(blank=True, null=True)
 
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -44,7 +45,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
-    object = UserManager()
+    objects = UserManager()
 
     class Meta:
         verbose_name = 'User'

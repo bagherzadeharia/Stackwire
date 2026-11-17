@@ -1,0 +1,20 @@
+/* static/admin/css/summernote_custom.css */
+.form-row .flex-container,
+.form-row .fieldBox,
+.form-row > div {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+.form-row iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 300px;
+    resize: both;
+    overflow: auto;
+}
+
+.note-editor.note-frame {
+    width: 100% !important;
+}
