@@ -16,7 +16,7 @@ class PostViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     ordering_fields = ['updated_date']
     filterset_fields = ['title', 'category__name']
-    search_fields = ["title", "author__full_name", "content"]
+    search_fields = ["title", "author__full_name", "content", "category__name", "tags__name"]
 
     lookup_field = 'slug'
 
@@ -49,8 +49,7 @@ class CategoryPostListView(GenericAPIView):
     serializer_class = PostSerializer
     pagination_class = PostResultPagination
 
-    def get_queryset(self, *args, **kwargs):
-        slug = self.kwargs.get('slug')
+    def get_queryset(self, slug):
         return Post.objects.filter(
             is_published=True,
             category__slug=slug
@@ -58,11 +57,12 @@ class CategoryPostListView(GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         try:
-            get_object_or_404(Category, slug=kwargs.get('slug'))
+            slug = kwargs.get('slug')
+            get_object_or_404(Category, slug=slug)
         except Http404:
             return Response({'error': 'Category not found'}, status=404)
 
-        queryset = self.get_queryset()
+        queryset = self.get_queryset(slug=slug)
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)
@@ -75,8 +75,7 @@ class TagPostListView(GenericAPIView):
     serializer_class = PostSerializer
     pagination_class = PostResultPagination
 
-    def get_queryset(self, *args, **kwargs):
-        slug = self.kwargs.get('slug')
+    def get_queryset(self, slug):
         return Post.objects.filter(
             is_published=True,
             tag__slug=slug
@@ -84,11 +83,12 @@ class TagPostListView(GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         try:
-            get_object_or_404(Tag, slug=kwargs.get('slug'))
+            slug = kwargs.get('slug')
+            get_object_or_404(Tag, slug=slug)
         except Http404:
             return Response({'error': 'Tag not found'}, status=404)
 
-        queryset = self.get_queryset()
+        queryset = self.get_queryset(slug)
         page = self.paginate_queryset(queryset)
         if page is not None:
             serializer = self.get_serializer(page, many=True)
