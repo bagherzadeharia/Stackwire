@@ -38,6 +38,8 @@ class UserAdmin(BaseUserAdmin):
                     'email',
                     'full_name',
                     'username',
+                    'bio',
+                    'profile_photo',
                     'password',
                 )
             }
