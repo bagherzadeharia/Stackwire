@@ -4,14 +4,28 @@ from django.contrib.auth.models import (
     AbstractBaseUser,
     PermissionsMixin,
 )
+from django.utils.crypto import get_random_string
 
 class UserManager(BaseUserManager):
+    def create_username(self, length=12):
+        username = get_random_string(length=length)
+
+        while User.objects.filter(username=username).exists():
+            username = get_random_string(length=length)
+
+        return username
+
     def create_user(self, email, password, **extra_fields):
         if not email:
             raise ValueError('The email field MUST BE SET')
 
         email = self.normalize_email(email)
+
         user = self.model(email=email, **extra_fields)
+        
+        if not user.username:
+            user.username = self.create_username()
+
         user.set_password(password)
         user.save()
         return user

@@ -7,6 +7,7 @@ class UserAdmin(BaseUserAdmin):
     list_display = (
         'full_name',
         'email',
+        'username',
         'is_staff',
         'is_active',
         'is_verified',
@@ -15,6 +16,7 @@ class UserAdmin(BaseUserAdmin):
     list_filter = (
         'full_name',
         'email',
+        'username',
         'is_staff',
         'is_active',
         'is_verified',
@@ -35,6 +37,7 @@ class UserAdmin(BaseUserAdmin):
                 'fields': (
                     'email',
                     'full_name',
+                    'username',
                     'password',
                 )
             }
