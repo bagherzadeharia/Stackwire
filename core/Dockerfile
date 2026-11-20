@@ -10,10 +10,10 @@ ENV PATH="/opt/venv/bin:$PATH"
 
 RUN groupadd -r admin && useradd -r -g admin -d /app -s /sbin/nologin admin
 
-COPY requirements.txt /app/
+COPY core/requirements.txt /app/requirements.txt
 
 RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+    pip install -r /app/requirements.txt
 
 COPY --chown=admin:admin ./core /app
 

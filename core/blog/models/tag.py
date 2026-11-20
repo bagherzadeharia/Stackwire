@@ -1,4 +1,6 @@
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 
 class Tag(models.Model):
     name = models.CharField(max_length=100)
@@ -9,8 +11,18 @@ class Tag(models.Model):
         verbose_name_plural = 'Tags'
 
     def save(self, *args, **kwargs):
-        self.slug = self.name.lower().replace(" ", "-")
-        super(Tag, self).save(*args, **kwargs)
+        if not self.slug:
+            self.slug = slugify(self.name)
+    
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse(
+            'blog:api-v1:tag',
+            kwargs={
+                'slug': self.slug,
+            }
+        )
 
     def __str__(self):
         return self.name
