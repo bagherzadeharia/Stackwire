@@ -1,6 +1,7 @@
 from django.contrib import admin
-from accounts.models import User
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+
+from accounts.models import User
 
 class UserAdmin(BaseUserAdmin):
     model = User
@@ -10,7 +11,6 @@ class UserAdmin(BaseUserAdmin):
         'username',
         'is_staff',
         'is_active',
-        'is_verified',
         'is_superuser',
     )
     list_filter = (
@@ -19,7 +19,6 @@ class UserAdmin(BaseUserAdmin):
         'username',
         'is_staff',
         'is_active',
-        'is_verified',
         'is_superuser',
     )
     search_fields = (
@@ -50,7 +49,6 @@ class UserAdmin(BaseUserAdmin):
                 'fields': (
                     'is_staff',
                     'is_active',
-                    'is_verified',
                     'is_superuser',
                 ),
             },
@@ -87,7 +85,6 @@ class UserAdmin(BaseUserAdmin):
                     'password2',
                     'is_staff',
                     'is_active',
-                    'is_verified',
                     'is_superuser',
                 ),
             }
