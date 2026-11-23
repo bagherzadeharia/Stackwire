@@ -47,6 +47,56 @@ services:
       - ServerOptions__Urls=http://*:80
       - ServerOptions__HostName=smtp4dev
 
+  master:
+    image: locustio/locust
+    profiles: ["loadtest"]
+    ports:
+     - "8089:8089"
+    volumes:
+      - ./core/locust:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --master -H http://core:8000
+
+  locust-worker:
+    image: locustio/locust
+    profiles: ["loadtest"]
+    volumes:
+      - ./core/locust:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --worker --master-host master
+
+  redis-stackwire:
+    container_name: redis-stackwire
+    image: redis:latest
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+
+  worker:
+    build:
+      context: .
+      dockerfile: core/Dockerfile
+    command: celery -A core worker --loglevel=info
+    volumes:
+      - ./core:/app
+    env_file:
+      - ./core/.env
+    depends_on:
+      - redis-stackwire
+      - core
+
+  beater:
+    build:
+      context: .
+      dockerfile: core/Dockerfile
+    command: celery -A core beat --loglevel=info  --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - ./core:/app
+    env_file:
+      - ./core/.env
+    depends_on:
+      - redis-stackwire
+      - core
+
 volumes:
   smtp4dev-data:
-  frontend-node-modules:
+  # frontend-node-modules:

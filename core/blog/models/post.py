@@ -1,8 +1,11 @@
 import math
-
-from django.db import models
 from django.urls import reverse
+from django.conf import settings
+from django.core.cache import cache
+from django.dispatch import receiver
 from django.utils.text import slugify
+from django.db import models, transaction
+from django.db.models.signals import post_save, post_delete
 
 class Post(models.Model):
     title = models.CharField(max_length=200)
@@ -33,12 +36,10 @@ class Post(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse(
-            'blog:api-v1:posts-detail',
-            kwargs={
-                'slug': self.slug,
-            }
-        )
+        return reverse("blog:api-v1:posts-detail", kwargs={"slug": self.slug})
+
+    def get_full_url(self):
+        return settings.SITE_URL.rstrip("/") + self.get_absolute_url()
 
     def get_reading_time(self):
         averageWRPM = 233
@@ -47,3 +48,8 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+@receiver([post_save, post_delete], sender=Post)
+def posts_list_cache(sender, **kwargs):
+    transaction.on_commit(lambda: cache.delete_pattern("posts:*"))
+    transaction.on_commit(lambda: cache.delete("landing"))

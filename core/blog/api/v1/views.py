@@ -1,4 +1,5 @@
 from django.http import Http404
+from django.core.cache import cache
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from rest_framework.viewsets import ModelViewSet
@@ -24,14 +25,20 @@ class PostViewSet(ModelViewSet):
         return Post.objects.filter(is_published=True).order_by('-updated_at')
 
     def list(self, request, *args, **kwargs):
-        queryset = self.get_queryset()
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
+        key = f"posts:list:{request.get_full_path()}"
+        data = cache.get(key)
+        if data is None:
+            queryset = self.get_queryset()
+            page = self.paginate_queryset(queryset)
+            if page is not None:
+                serializer = self.get_serializer(page, many=True)
+                data = self.get_paginated_response(serializer.data).data
+                cache.set(key, data, timeout=10800)
+            else:
+                data = self.get_serializer(queryset, many=True).data
+                cache.set(key, data, timeout=10800)
 
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
         try:
@@ -49,7 +56,8 @@ class CategoryPostListView(GenericAPIView):
     serializer_class = PostSerializer
     pagination_class = PostResultPagination
 
-    def get_queryset(self, slug):
+    def get_queryset(self, slug=None):
+        slug = slug or self.kwargs.get('slug')
         return Post.objects.filter(
             is_published=True,
             category__slug=slug
@@ -62,23 +70,32 @@ class CategoryPostListView(GenericAPIView):
         except Http404:
             return Response({'error': 'Category not found'}, status=404)
 
-        queryset = self.get_queryset(slug=slug)
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
+        key = f"posts:category:{slug}:{request.get_full_path()}"
+        data = cache.get(key)
+        if data is None:
+            queryset = self.get_queryset(slug=slug)
+            page = self.paginate_queryset(queryset)
+            if page is not None:
+                serializer = self.get_serializer(page, many=True)
+                paginatedResponse = self.get_paginated_response(serializer.data).data
+                cache.set(key, paginatedResponse, timeout=10800)
+                return Response(paginatedResponse)
 
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+            serializer = self.get_serializer(queryset, many=True)
+            cache.set(key, serializer.data, timeout=10800)
+            return Response(serializer.data)
+
+        return Response(data)
 
 class TagPostListView(GenericAPIView):
     serializer_class = PostSerializer
     pagination_class = PostResultPagination
 
-    def get_queryset(self, slug):
+    def get_queryset(self, slug=None):
+        slug = slug or self.kwargs.get('slug')
         return Post.objects.filter(
             is_published=True,
-            tag__slug=slug
+            tags__slug=slug
         ).order_by('-updated_at')
 
     def get(self, request, *args, **kwargs):
@@ -88,11 +105,19 @@ class TagPostListView(GenericAPIView):
         except Http404:
             return Response({'error': 'Tag not found'}, status=404)
 
-        queryset = self.get_queryset(slug)
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
+        key = f"posts:tag:{slug}:{request.get_full_path()}"
+        data = cache.get(key)
+        if data is None:
+            queryset = self.get_queryset(slug)
+            page = self.paginate_queryset(queryset)
+            if page is not None:
+                serializer = self.get_serializer(page, many=True)
+                paginatedResponse = self.get_paginated_response(serializer.data).data
+                cache.set(key, paginatedResponse, timeout=10800)
+                return Response(paginatedResponse)
 
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+            serializer = self.get_serializer(queryset, many=True)
+            cache.set(key, serializer.data, timeout=10800)
+            return Response(serializer.data)
+
+        return Response(data)

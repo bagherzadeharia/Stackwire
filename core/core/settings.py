@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 from decouple import config
 from datetime import timedelta
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -52,6 +53,9 @@ INSTALLED_APPS = [
     'mail_templated',
     'django_summernote',
     'corsheaders',
+    "django_celery_beat",
+    "django_redis",
+    "requests",
 ]
 
 MIDDLEWARE = [
@@ -68,11 +72,14 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'core.urls'
 
+# Site Configurations
+
+SITE_ID = config("SITE_ID", cast=int, default=1)
+SITE_URL = config("SITE_URL", cast=str, default="http://127.0.0.1:8000/")
+
 # Summernote Configurations
-#
 
 SUMMERNOTE_THEME = 'bs4'
-
 SUMMERNOTE_CONFIG = {
     'width': '1000px',
     'height': '480',
@@ -125,6 +132,17 @@ if DEBUG:
 else:
     pass
 
+# Cache
+# https://docs.djangoproject.com/en/5.2/topics/cache
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://redis-stackwire:6379/2",
+        # "TIMEOUT": 300,
+        # "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    }
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -169,6 +187,14 @@ MEDIA_ROOT = BASE_DIR / 'media'
 STATICFILES_DIRS = [
     BASE_DIR / 'static'
 ]
+
+# Whitenoise
+
+if config("ENABLE_WHITENOISE", cast=bool, default=False):
+    MIDDLEWARE += [
+        "whitenoise.middleware.WhiteNoiseMiddleware",
+    ]
+    STATICFILES_STORAGE = 'whitenoise.storage.StaticFilesStorage'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -272,6 +298,39 @@ CSRF_TRUSTED_ORIGINS = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
 ]
+
+# Celery Settings
+# https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html
+
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', cast=str)
+CELERY_TIMEZONE = "Asia/Tehran"
+CELERY_TASK_TRACK_STARTED = True
+CELERY_BEAT_SCHEDULE = {
+    "delete-unapproved-comments": {
+        "task": "blog.tasks.delete_comments",
+        "schedule": crontab(hour=3, minute=0),
+    },
+    "landing-page-feed": {
+        "task": "website.tasks.landing_page_feed",
+        "schedule": timedelta(hours=3),
+    },
+}
+
+# Logging
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "todo": {
+            "handlers": ["console"],
+            "level": "INFO",
+        },
+    },
+}
 
 # Other Settings
 

@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.conf import settings
 from django.utils.text import slugify
 
 class Category(models.Model):
@@ -17,12 +18,10 @@ class Category(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse(
-            'blog:api-v1:category',
-            kwargs={
-                'slug': self.slug,
-            }
-        )
+        return reverse('blog:api-v1:category', kwargs={'slug': self.slug,})
+
+    def get_full_url(self):
+        return settings.SITE_URL.rstrip("/") + self.get_absolute_url()
 
     def __str__(self):
         return self.name

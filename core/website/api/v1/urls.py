@@ -8,6 +8,6 @@ from website.api.v1.views import (
 app_name = 'api-v1'
 
 urlpatterns = [
-    path('', IndexAPIView, name='index'),
-    path('newsletter/sign-up', NewsletterSignUpAPIView, name='newsletter-sign-up'),
+    path('', IndexAPIView.as_view(), name='index'),
+    path('newsletter/sign-up/', NewsletterSignUpAPIView.as_view(), name='newsletter-sign-up'),
 ]

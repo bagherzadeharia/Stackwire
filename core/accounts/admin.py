@@ -9,6 +9,7 @@ class UserAdmin(BaseUserAdmin):
         'full_name',
         'email',
         'username',
+        'created_date',
         'is_staff',
         'is_active',
         'is_superuser',

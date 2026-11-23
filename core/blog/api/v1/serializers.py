@@ -13,17 +13,20 @@ class PostSerializer(ModelSerializer):
         representation['category'] = [
             {
                 'name': category.name,
-                'url': category.get_absolute_url()
+                'full_url': category.get_full_url(),
+                'absolute_url': category.get_absolute_url()
             }
             for category in instance.category.all()
         ]
         representation['tags'] = [
             {
                 'name': tag.name,
-                'url': tag.get_absolute_url()
+                'full_url': tag.get_full_url(),
+                'absolute_url': tag.get_absolute_url()
             }
             for tag in instance.tags.all()
         ]
-        representation['url'] = instance.get_absolute_url()
+        representation['full_url'] = instance.get_full_url()
+        representation['absolute_url'] = instance.get_absolute_url()
         representation['reading_time'] = instance.get_reading_time()
         return representation
