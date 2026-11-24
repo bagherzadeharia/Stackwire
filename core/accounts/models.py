@@ -46,7 +46,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     full_name = models.CharField(max_length=150, default="New User")
     username = models.CharField(max_length=20, null=True, blank=True, unique=True)
     email = models.EmailField(null=True, blank=True, unique=True)
-    profile_photo = models.ImageField(blank=True, null=True)
+    profile_photo = models.ImageField(blank=True, null=True, upload_to='accounts/', default='accounts/default-profile-photo.jpg')
     bio = models.TextField(blank=True, null=True)
 
     created_date = models.DateTimeField(auto_now_add=True)

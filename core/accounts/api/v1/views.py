@@ -2,11 +2,11 @@ import jwt
 from django.conf import settings
 from rest_framework import status
 from mail_templated import EmailMessage
+from rest_framework.views import APIView
 from rest_framework.permissions import (
     IsAuthenticated,
     AllowAny,
 )
-from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from rest_framework.generics import GenericAPIView

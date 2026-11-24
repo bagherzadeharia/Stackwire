@@ -1,7 +1,11 @@
 from django.db import models
 from django.urls import reverse
 from django.conf import settings
+from django.db import transaction
+from django.core.cache import cache
+from django.dispatch import receiver
 from django.utils.text import slugify
+from django.db.models.signals import post_save, post_delete
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -25,3 +29,8 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+
+@receiver([post_save, post_delete], sender=Category)
+def categories_cache(sender, **kwargs):
+    transaction.on_commit(lambda: cache.delete("landing"))

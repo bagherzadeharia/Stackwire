@@ -17,7 +17,7 @@ class Command(BaseCommand):
                 full_name=self.faker.name(),
                 email=self.faker.email(),
                 password="Test@Pas2word",
-                is_verified=random.choice([True, False]),
+                is_active=random.choice([True, False]),
             )
 
         self.stdout.write(self.style.SUCCESS('Created 10 Fake Users'))

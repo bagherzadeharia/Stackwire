@@ -2,7 +2,7 @@ from celery import shared_task
 from django.core.cache import cache
 from django.utils.timezone import now, timedelta
 
-from blog.models import Post
+from blog.models import Post, Category
 from blog.api.v1.serializers import PostSerializer
 
 @shared_task
@@ -33,9 +33,17 @@ def landing_page_feed():
         return cache_map[p.pk]
 
     data = {
-        "recentHotPost": ser(hot) if hot else None,
-        "trendPosts": [ser(p) for p in trend],
-        "theFeed": [ser(p) for p in feed],
+        "hot_post": ser(hot) if hot else None,
+        "trend_posts": [ser(p) for p in trend],
+        "the_feed": [ser(p) for p in feed],
+        "categories": [
+            {
+                "name": category.name,
+                "full_url": category.get_full_url(),
+                "absolute_url": category.get_absolute_url(),
+            }
+            for category in Category.objects.order_by("-pk")[:5]
+        ],
     }
 
     cache.set("landing", data, timeout=10800)

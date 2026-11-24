@@ -12,7 +12,7 @@ class Post(models.Model):
     content = models.TextField()
     author = models.ForeignKey('accounts.User', on_delete=models.DO_NOTHING, related_name='posts')
     is_published = models.BooleanField(default=True)
-    image = models.ImageField(upload_to='blog/posts/images/', blank=True, null=True)
+    image = models.ImageField(upload_to='blog/', default='blog/default-post-image.jpg', blank=True, null=True)
 
     views = models.PositiveIntegerField(default=0)
     # likes = models.PositiveIntegerField(default=0)
@@ -51,5 +51,5 @@ class Post(models.Model):
 
 @receiver([post_save, post_delete], sender=Post)
 def posts_list_cache(sender, **kwargs):
-    transaction.on_commit(lambda: cache.delete_pattern("posts:*"))
+    transaction.on_commit(lambda: cache.delete_pattern("posts:list:*"))
     transaction.on_commit(lambda: cache.delete("landing"))

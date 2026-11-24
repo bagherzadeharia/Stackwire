@@ -32,6 +32,7 @@ class Command(BaseCommand):
                 full_name=self.faker.name(),
                 email=self.faker.unique.email(),
                 password="Test@Pas2word",
+                is_active=random.choice([True, False]),
             )
             for _ in range(5)
         ]
