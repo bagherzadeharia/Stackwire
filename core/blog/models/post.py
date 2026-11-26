@@ -46,10 +46,20 @@ class Post(models.Model):
         wordCount = len(self.content.split(" "))
         return math.ceil(wordCount / averageWRPM)
 
+    def get_post_snippet(self):
+        return self.content[:100]
+
     def __str__(self):
         return self.title
 
 @receiver([post_save, post_delete], sender=Post)
-def posts_list_cache(sender, **kwargs):
+def posts_list_cache(sender, instance, **kwargs):
     transaction.on_commit(lambda: cache.delete_pattern("posts:list:*"))
+
+    for cat in instance.category.all():
+        transaction.on_commit(lambda: cache.delete_pattern(f"posts:category:{cat.slug}:*"))
+
+    for tag in instance.tags.all():
+        transaction.on_commit(lambda: cache.delete_pattern(f"posts:tag:{tag.slug}:*"))
+
     transaction.on_commit(lambda: cache.delete("landing"))

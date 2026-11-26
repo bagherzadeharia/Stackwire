@@ -1,7 +1,10 @@
-from django.db import models
 from django.urls import reverse
 from django.conf import settings
+from django.core.cache import cache
+from django.dispatch import receiver
 from django.utils.text import slugify
+from django.db import models, transaction
+from django.db.models.signals import post_save, post_delete
 
 class Tag(models.Model):
     name = models.CharField(max_length=100)

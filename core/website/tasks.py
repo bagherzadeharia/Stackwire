@@ -1,8 +1,14 @@
 from celery import shared_task
 from django.core.cache import cache
-from django.utils.timezone import now, timedelta
+from django.utils.timezone import (
+    now,
+    timedelta,
+)
 
-from blog.models import Post, Category
+from blog.models import (
+    Post,
+    Category,
+)
 from blog.api.v1.serializers import PostSerializer
 
 @shared_task
@@ -42,7 +48,7 @@ def landing_page_feed():
                 "full_url": category.get_full_url(),
                 "absolute_url": category.get_absolute_url(),
             }
-            for category in Category.objects.order_by("-pk")[:5]
+            for category in Category.objects.order_by("-pk")
         ],
     }
 

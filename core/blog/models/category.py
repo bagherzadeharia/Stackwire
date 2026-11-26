@@ -29,8 +29,3 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
-
-
-@receiver([post_save, post_delete], sender=Category)
-def categories_cache(sender, **kwargs):
-    transaction.on_commit(lambda: cache.delete("landing"))

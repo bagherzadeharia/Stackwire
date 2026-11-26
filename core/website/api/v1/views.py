@@ -3,9 +3,13 @@ from django.core.cache import cache
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.generics import GenericAPIView
+from rest_framework.permissions import AllowAny
 
 from website.tasks import landing_page_feed
-from website.api.v1.serializers import NewsletterSignUpSerializer
+from website.api.v1.serializers import (
+    MessageSerializer,
+    NewsletterSignUpSerializer,
+)
 
 class IndexAPIView(APIView):
     def get(self, request, *args, **kwargs):
@@ -29,3 +33,14 @@ class NewsletterSignUpAPIView(GenericAPIView):
     def post(self, request, *args, **kwargs):
         # serializer = self.serializer_class()
         pass
+
+
+class MessageAPIView(GenericAPIView):
+    serializer_class = MessageSerializer
+    permission_classes = [AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

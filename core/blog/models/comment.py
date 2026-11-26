@@ -1,4 +1,3 @@
-from django.db import models
 from django.core.cache import cache
 from django.dispatch import receiver
 from django.db import models, transaction
@@ -32,7 +31,7 @@ def track_comment_approved(sender, instance, **kwargs):
 
 
 @receiver([post_save, post_delete], sender=Comment)
-def posts_list_cache(sender, instance, **kwargs):
+def post_comment_cache(sender, instance, **kwargs):
     if not (instance.approved or getattr(instance, "_was_approved", False)):
         return
 

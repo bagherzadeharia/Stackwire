@@ -6,12 +6,13 @@ from blog.models import Post, Comment
 class PostSerializer(ModelSerializer):
     class Meta:
         model = Post
-        fields = ['title', 'content', 'image', 'category', 'tags', 'is_published', 'created_at', 'updated_at']
+        fields = ['title', 'content', 'image', 'category', 'tags', 'is_published']
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
-        representation['created_at'] = naturaltime(instance.created_at)
-        representation['updated_at'] = naturaltime(instance.updated_at)
+        representation['post_snippet'] = instance.get_post_snippet()
+        representation['created_at'] = instance.created_at.strftime("%b %d, %Y")
+        representation['updated_at'] = instance.updated_at.strftime("%b %d, %Y")
         photo = instance.author.profile_photo
         request = self.context.get('request')
         representation['author_info'] = {

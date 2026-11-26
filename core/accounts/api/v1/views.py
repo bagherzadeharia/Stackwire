@@ -1,6 +1,8 @@
 import jwt
 from django.conf import settings
 from rest_framework import status
+from django.core.cache import cache
+from core.utils import EmailSendThread
 from mail_templated import EmailMessage
 from rest_framework.views import APIView
 from rest_framework.permissions import (
@@ -14,11 +16,13 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from accounts.models import User
-from core.utils import EmailSendThread
 from accounts.api.v1.serializers import (
     UserSerializer,
     SimpleJWTSerializer,
     UserSignUpSerializer,
+    ChangePasswordSerializer,
+    ForgetPasswordSerializer,
+    ForgetPasswordConfirmSerializer
 )
 
 class UserProfileView(GenericAPIView):
@@ -36,7 +40,7 @@ class UserProfileView(GenericAPIView):
     def get(self, request):
         try:
             token = request.headers.get("Authorization", "")
-            user = get_object_or_404(User, id=self._decode_token(token))
+            userID = self._decode_token(token)
         except Exception as e:
             return Response(
                 {
@@ -45,8 +49,15 @@ class UserProfileView(GenericAPIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        serializer = self.serializer_class(user)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        key = f'accounts:user:{userID}'
+        data = cache.get(key)
+        if data is None:
+            user = get_object_or_404(User, id=userID)
+            serializer = self.serializer_class(user)
+            cache.set(key, serializer.data, timeout=(8 * 3600))
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        return Response(data, status=status.HTTP_200_OK)
 
 class SimpleJWTCreateView(TokenObtainPairView):
     serializer_class = SimpleJWTSerializer
@@ -122,5 +133,117 @@ class UserActivationConfirmView(APIView):
                 status=status.HTTP_200_OK,
             )
 
-class ForgotPasswordAPIView(GenericAPIView):
-    pass
+class ChangePasswordAPIView(GenericAPIView):
+    model = User
+    authorization_classes = [IsAuthenticated]
+    serializer_class = ChangePasswordSerializer
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def put(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            if not self.object.check_password(serializer.data.get('old_password')):
+                return Response(
+                    {
+                        "old_password": ["Wrong Password"],
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            else:
+                self.object.set_password(serializer.data.get('new_password'))
+                self.object.save()
+                response = {
+                    'status': 'Success',
+                    'code': status.HTTP_200_OK,
+                    'message': 'Password Updated Successfully',
+                    'data': []
+                }
+                return Response(response)
+
+        else:
+            return Response(
+                {
+                    'detail': list(serializer.errors)
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+class ForgetPasswordAPIView(GenericAPIView):
+    serializer_class = ForgetPasswordSerializer
+
+    def _get_token(self, user):
+        token = RefreshToken.for_user(user)
+        return token.access_token
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        token = self._get_token(user)
+        email = EmailMessage(
+            'email/reset-password.tpl',
+            {
+                'token': token
+            },
+            'admin@admin.com',
+            [user.email]
+        )
+        EmailSendThread(email).start()
+        return Response(
+            {
+                "details": 'Password Reset email has been sent to your email address'
+            },
+            status=status.HTTP_200_OK
+        )
+
+class ForgetPasswordConfirmAPIView(GenericAPIView):
+    serializer_class = ForgetPasswordConfirmSerializer
+
+    def put(self, request, token, *args, **kwargs):
+        try:
+            decodedToken = AccessToken(token)
+            userID = decodedToken["user_id"]
+        except TokenError as e:
+            print(e.args)
+            return Response(
+                {"detail": "Invalid or expired token"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.get(
+            pk=userID
+        )
+
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user.set_password(serializer.validated_data['new_password'])
+        user.save()
+        response = {
+            'status': 'Success',
+            'code': status.HTTP_200_OK,
+            'message': 'Password Updated Successfully',
+            'data': []
+        }
+        return Response(response)
+
+    def get(self, request, token, *args, **kwargs):
+        try:
+            decodedToken = AccessToken(token)
+            userID = decodedToken["user_id"]
+        except TokenError as e:
+            print(e.args)
+            return Response(
+                {"detail": "Invalid or expired token"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.get(
+            pk=userID
+        )
+
+        return Response(
+            status=status.HTTP_200_OK
+        )

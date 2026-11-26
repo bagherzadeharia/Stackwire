@@ -9,6 +9,7 @@ class QuickstartUser(HttpUser):
     def on_start(self):
         with self.client.post(
             "/accounts/api/v1/jwt/create/",
+            # Remember to Create a User with This Credentials Before Running Loadtests...
             json={
                 "email": "test.test@test.mail",
                 "password": "testPassword@12",

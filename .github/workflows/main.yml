@@ -9,3 +9,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Create test environment
+        run: |
+          cat > core/.env <<'EOF'
+          SECRET_KEY=${{ secrets.SECRET_KEY }}
+          DEBUG=${{ secrets.DEBUG }}
+
+          ALLOWED_HOSTS=${{ secrets.ALLOWED_HOSTS }}
+          SITE_ID=${{ secrets.SITE_ID }}
+
+          EMAIL_USE_TLS=${{ secrets.EMAIL_USE_TLS }}
+          EMAIL_HOST=${{ secrets.EMAIL_HOST }}
+          EMAIL_HOST_USER=${{ secrets.EMAIL_HOST_USER }}
+          EMAIL_HOST_PASSWORD=${{ secrets.EMAIL_HOST_PASSWORD }}
+          EMAIL_PORT=${{ secrets.EMAIL_PORT }}
+
+          CELERY_BROKER_URL=${{ secrets.CELERY_BROKER_URL }}
+          EOF
+
+      - name: Setup docker-compose
+        run: docker compose up -d --build core redis-stackwire
+
+      # - name: Flake8
+      #   run: docker compose exec core sh -c "flake8"
+
+      - name: Tests
+        run: docker compose exec core sh -c "pytest ."
+
+      - name: Debug
+        if: always()
+        run: |
+          docker compose ps -a
+          docker inspect $(docker compose ps -aq core) --format 'OOM={{.State.OOMKilled}} exit={{.State.ExitCode}} restarts={{.RestartCount}}'
+          docker compose logs --tail=80 core
+          free -m
+
+  # deploy:

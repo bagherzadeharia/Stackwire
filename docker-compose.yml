@@ -99,4 +99,4 @@ services:
 
 volumes:
   smtp4dev-data:
-  # frontend-node-modules:
+  frontend-node-modules:

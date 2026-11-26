@@ -1,7 +1,5 @@
-import jwt
 from django.urls import reverse
 from django.http import Http404
-from django.conf import settings
 from rest_framework import status
 from django.core.cache import cache
 from rest_framework.response import Response
@@ -12,18 +10,34 @@ from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.humanize.templatetags.humanize import naturaltime
 
+from blog.models import (
+    Post,
+    Category,
+    Tag,
+    Comment,
+)
 from accounts.models import User
-from blog.models import Post, Category, Tag, Comment
+from blog.api.v1.serializers import (
+    PostSerializer,
+    CommentSerializer,
+)
 from blog.api.v1.pagination import PostResultPagination
-from blog.api.v1.serializers import PostSerializer, CommentSerializer
 
 class PostViewSet(ModelViewSet):
     serializer_class = PostSerializer
     pagination_class = PostResultPagination
 
     filter_backends = [DjangoFilterBackend]
-    ordering_fields = ['updated_date']
-    filterset_fields = ['title', 'category__name']
+    filterset_fields = {
+        "category": [
+            "exact",
+            'in'
+        ],
+        "author": [
+            "exact",
+        ],
+    }
+    ordering_fields = ["-created_at"]
     search_fields = ["title", "author__full_name", "content", "category__name", "tags__name"]
 
     lookup_field = 'slug'
@@ -35,7 +49,7 @@ class PostViewSet(ModelViewSet):
         key = f"posts:list:{request.get_full_path()}"
         data = cache.get(key)
         if data is None:
-            queryset = self.get_queryset()
+            queryset = self.filter_queryset(self.get_queryset())
             page = self.paginate_queryset(queryset)
             if page is not None:
                 serializer = self.get_serializer(page, many=True)
@@ -95,6 +109,7 @@ class PostViewSet(ModelViewSet):
                     kwargs={"postSlug": instance.slug},
                 )
             )
+            
             cache.set(key, data, timeout=(24 * 3600))
 
         return Response(data)
