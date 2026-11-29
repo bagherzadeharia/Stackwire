@@ -46,4 +46,5 @@ class PostSerializer(ModelSerializer):
 class CommentSerializer(ModelSerializer):
     class Meta:
         model = Comment
-        fields = ['user', 'content', 'approved', 'user']
+        fields = ['user', 'content', 'approved']
+        read_only_fields = ["user", "approved"]

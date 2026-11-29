@@ -1,0 +1,251 @@
+
+
+GET /blog/api/v1/category/indeed
+
+HTTP 200 OK
+Allow: GET, HEAD, OPTIONS
+Content-Type: application/json
+Vary: Accept
+
+{
+    "links": {
+        "next": null,
+        "previous": null
+    },
+    "count": 7,
+    "results": [
+        {
+            "title": "Not card shoulder.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "history",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/history",
+                    "absolute_url": "/blog/api/v1/tag/history"
+                },
+                {
+                    "name": "like",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/like",
+                    "absolute_url": "/blog/api/v1/tag/like"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Nicholas Rice",
+                "username": "GwY7PXj8C2YL",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/not-card-shoulder/",
+            "absolute_url": "/blog/api/v1/posts/not-card-shoulder/",
+            "reading_time": 2
+        },
+        {
+            "title": "Quickly many at exist interesting less.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "whole",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/whole",
+                    "absolute_url": "/blog/api/v1/tag/whole"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Justin Moore",
+                "username": "KdSVBokGh06Q",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/quickly-many-at-exist-interesting-less/",
+            "absolute_url": "/blog/api/v1/posts/quickly-many-at-exist-interesting-less/",
+            "reading_time": 2
+        },
+        {
+            "title": "Let network general event offer image develop season.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "whole",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/whole",
+                    "absolute_url": "/blog/api/v1/tag/whole"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Justin Moore",
+                "username": "KdSVBokGh06Q",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/let-network-general-event-offer-image-develop-season/",
+            "absolute_url": "/blog/api/v1/posts/let-network-general-event-offer-image-develop-season/",
+            "reading_time": 2
+        },
+        {
+            "title": "Cost heavy different expect.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "yeah",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/yeah",
+                    "absolute_url": "/blog/api/v1/tag/yeah"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Aaron Lopez",
+                "username": "RrUEoaCBksVY",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/cost-heavy-different-expect/",
+            "absolute_url": "/blog/api/v1/posts/cost-heavy-different-expect/",
+            "reading_time": 2
+        },
+        {
+            "title": "Catch no people.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "whole",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/whole",
+                    "absolute_url": "/blog/api/v1/tag/whole"
+                },
+                {
+                    "name": "mother",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/mother",
+                    "absolute_url": "/blog/api/v1/tag/mother"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Gerald Sanchez",
+                "username": "oi4yQ5HFghSe",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/catch-no-people/",
+            "absolute_url": "/blog/api/v1/posts/catch-no-people/",
+            "reading_time": 2
+        },
+        {
+            "title": "Energy nation teach decide blue positive professor.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "history",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/history",
+                    "absolute_url": "/blog/api/v1/tag/history"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Aaron Lopez",
+                "username": "RrUEoaCBksVY",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/energy-nation-teach-decide-blue-positive-professor/",
+            "absolute_url": "/blog/api/v1/posts/energy-nation-teach-decide-blue-positive-professor/",
+            "reading_time": 2
+        },
+        {
+            "title": "Thousand fire big instead soldier wrong right.",
+            "content": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact with the world. Software engineering has become a fundamental pillar of modern infrastructure, enabling businesses to automate complex processes and deliver scalable solutions. From cloud computing to distributed architectures, developers are constantly exploring new approaches to building reliable applications. Modern programming languages provide powerful abstractions that simplify development while maintaining performance. Artificial intelligence introduces new possibilities for intelligent automation and data-driven decision-making. Meanwhile, cybersecurity remains an essential consideration in every stage of software development. The integration of modern frameworks and development tools has accelerated the software delivery lifecycle. As digital ecosystems expand, interoperability and maintainability become increasingly important. Ultimately, innovation depends on the ability to transform complex technical challenges into practical solutions.\n\nArtificial intelligence is transforming the technological ecosystem through advanced algorithms and computational intelligence. Machine learning models can analyze enormous datasets, identify hidden patterns, and generate meaningful predictions. Neural networks have significantly improved capabilities in image recognition, natural language processing, and intelligent automation. Large language models are introducing entirely new ways of interacting with digital systems. Data engineering plays a critical role in preparing reliable information for these intelligent applications. Meanwhile, cloud-based infrastructure provides the computational resources required to train and deploy sophisticated models. Responsible AI development requires transparency, privacy protection, and continuous evaluation. Organizations are increasingly integrating intelligent systems into their existing workflows. These advancements are creating opportunities across healthcare, finance, education, and software development. The future of artificial intelligence will depend on balancing technological progress with responsible innovation.\n\nCloud computing has fundamentally changed how modern applications are developed, deployed, and maintained. Containerization technologies allow developers to package applications with their dependencies into portable environments. Orchestration platforms simplify infrastructure management by automating deployment, scaling, and service recovery. Microservice architectures enable independent development and deployment of individual application components. Continuous integration and continuous delivery pipelines help engineering teams maintain consistent software quality. However, increased connectivity also introduces new security challenges and potential vulnerabilities. Authentication, authorization, encryption, and network monitoring are essential components of secure infrastructure. DevOps practices encourage collaboration between development and operations teams. Observability tools provide valuable insights into application performance and system reliability. Building resilient digital infrastructure requires a combination of thoughtful architecture, automation, and continuous improvement.",
+            "image": "http://127.0.0.1:8000/media/blog/default-post-image.jpg",
+            "category": [
+                {
+                    "name": "indeed",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/category/indeed",
+                    "absolute_url": "/blog/api/v1/category/indeed"
+                }
+            ],
+            "tags": [
+                {
+                    "name": "them",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/them",
+                    "absolute_url": "/blog/api/v1/tag/them"
+                },
+                {
+                    "name": "mother",
+                    "full_url": "http://127.0.0.1:8000/blog/api/v1/tag/mother",
+                    "absolute_url": "/blog/api/v1/tag/mother"
+                }
+            ],
+            "is_published": true,
+            "post_snippet": "In the evolving landscape of digital innovation, technology continues to reshape the way we interact",
+            "created_at": "Nov 26, 2026",
+            "updated_at": "Nov 26, 2026",
+            "author_info": {
+                "full_name": "Kimberly Moreno",
+                "username": "EIR6fUIjho2U",
+                "profile_photo": "http://127.0.0.1:8000/media/accounts/default-profile-photo.jpg"
+            },
+            "full_url": "http://127.0.0.1:8000/blog/api/v1/posts/thousand-fire-big-instead-soldier-wrong-right/",
+            "absolute_url": "/blog/api/v1/posts/thousand-fire-big-instead-soldier-wrong-right/",
+            "reading_time": 2
+        }
+    ]
+}
+

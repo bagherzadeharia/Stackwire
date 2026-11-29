@@ -1,7 +1,9 @@
 from rest_framework import serializers
 
-from website.models import Message
-
+from website.models import (
+    Message,
+    Member,
+)
 
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -10,8 +12,7 @@ class MessageSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'created_at')
 
 
-class NewsletterSignUpSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-
-    def validated_data(self):
-        return super().validated_data
+class NewsletterSignUpSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Member
+        fields = ('email',)

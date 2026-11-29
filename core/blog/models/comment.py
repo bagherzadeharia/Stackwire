@@ -1,7 +1,7 @@
 from django.core.cache import cache
 from django.dispatch import receiver
 from django.db import models, transaction
-from django.db.models.signals import pre_save, post_save, post_delete
+from django.db.models.signals import pre_save, pre_delete
 
 class Comment(models.Model):
     post = models.ForeignKey('blog.post', on_delete=models.CASCADE, related_name='comments')
@@ -17,25 +17,9 @@ class Comment(models.Model):
     def __str__(self):
         return f"Comment by {self.user.full_name} on {self.post}"
 
-
-@receiver(pre_save, sender=Comment)
-def track_comment_approved(sender, instance, **kwargs):
-    if instance.pk:
-        instance._was_approved = bool(
-            Comment.objects.filter(pk=instance.pk)
-            .values_list("approved", flat=True)
-            .first()
-        )
-    else:
-        instance._was_approved = False
-
-
-@receiver([post_save, post_delete], sender=Comment)
+@receiver([pre_save, pre_delete], sender=Comment)
 def post_comment_cache(sender, instance, **kwargs):
-    if not (instance.approved or getattr(instance, "_was_approved", False)):
-        return
-
     slug = instance.post.slug
-    transaction.on_commit(
-        lambda: cache.delete_pattern(f"posts:single:{slug}:*")
-    )
+    cache.delete_pattern(f"posts:single:*/{slug}/*")
+    print(slug)
+    print("Test")

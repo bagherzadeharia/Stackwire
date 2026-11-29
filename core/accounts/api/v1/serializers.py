@@ -9,6 +9,11 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['username', 'email', 'full_name', 'bio', 'profile_photo']
+    
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['created_date'] = instance.created_date.strftime("%b %d, %Y")
+        return representation
 
 class SimpleJWTSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):

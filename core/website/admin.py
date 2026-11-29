@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from website.models import Message
+from website.models import Member, Message
 
 class MessageAdmin(admin.ModelAdmin):
     list_display = (
@@ -29,4 +29,17 @@ class MessageAdmin(admin.ModelAdmin):
         '-created_at',
     )
 
+class MemberAdmin(admin.ModelAdmin):
+    list_display = (
+        'email',
+    )
+    search_fields = (
+        'email',
+    )
+    ordering = (
+        'email',
+    )
+
+
 admin.site.register(Message, MessageAdmin)
+admin.site.register(Member, MemberAdmin)

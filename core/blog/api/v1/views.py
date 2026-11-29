@@ -31,7 +31,6 @@ class PostViewSet(ModelViewSet):
     filterset_fields = {
         "category": [
             "exact",
-            'in'
         ],
         "author": [
             "exact",
@@ -43,7 +42,19 @@ class PostViewSet(ModelViewSet):
     lookup_field = 'slug'
 
     def get_queryset(self):
-        return Post.objects.filter(is_published=True).order_by('-updated_at')
+        posts = Post.objects.filter(is_published=True)
+
+        sort = self.request.query_params.get("sort")
+        sort_map = {
+            "oldest": "created_at",
+            "newest": "-created_at",
+            "popular": "-views",
+        }
+
+        if sort in sort_map:
+            posts = posts.order_by(sort_map[sort])
+
+        return posts
 
     def list(self, request, *args, **kwargs):
         key = f"posts:list:{request.get_full_path()}"
@@ -74,8 +85,10 @@ class PostViewSet(ModelViewSet):
                 return Response({'error': 'Post not found'}, status=404)
 
             comments = Comment.objects.filter(
-                post_id=instance.id
+                post_id=instance.id,
+                approved=True
             )
+            print(comments)
 
             data = self.get_serializer(instance).data
 
@@ -195,8 +208,16 @@ class CommentAPIView(GenericAPIView):
             return Response({'error': 'Post not found'}, status=404)
 
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(user=request.user, post=post)
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    'detail': str(serializer.errors),
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        else:
+            serializer.save(user=request.user, post=post)
 
         return Response(
             {'detail': 'Comment Submitted and Sent for Review'},

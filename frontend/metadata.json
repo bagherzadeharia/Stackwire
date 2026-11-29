@@ -1,0 +1,6 @@
+{
+  "name": "StackWire - Modern DRF Tech Blog",
+  "description": "High-performance editorial tech blog frontend engineered for Django Rest Framework backends with full accounts, blog posts, nested comments, categories, DRF pagination, and light/dark theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

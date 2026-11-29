@@ -12,8 +12,9 @@ from rest_framework.permissions import (
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from rest_framework.generics import GenericAPIView
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from accounts.models import User
 from accounts.api.v1.serializers import (
@@ -58,6 +59,13 @@ class UserProfileView(GenericAPIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
 
         return Response(data, status=status.HTTP_200_OK)
+
+    def put(self, request, *args, **kwargs):
+        serializer = self.get_serializer(request.user, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        cache.delete(f'accounts:user:{user.id}')
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class SimpleJWTCreateView(TokenObtainPairView):
     serializer_class = SimpleJWTSerializer
@@ -135,7 +143,7 @@ class UserActivationConfirmView(APIView):
 
 class ChangePasswordAPIView(GenericAPIView):
     model = User
-    authorization_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]
     serializer_class = ChangePasswordSerializer
 
     def get_object(self, queryset=None):
