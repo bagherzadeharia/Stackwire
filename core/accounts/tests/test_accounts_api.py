@@ -4,7 +4,6 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 
-
 @override_settings(
     CACHES={
         "default": {

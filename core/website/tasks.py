@@ -1,7 +1,7 @@
 from celery import shared_task
 from django.conf import settings
 from django.core.cache import cache
-from django.core.mail import send_mail
+from mail_templated import EmailMessage
 from django.utils.timezone import (
     now,
     timedelta,
@@ -24,21 +24,17 @@ def send_newsletter():
     if not posts:
         return 0
 
-    post_details = "\n\n".join(
-        f"{index}. {post.title}\n{post.get_full_url()}\n{post.get_post_snippet()}"
-        for index, post in enumerate(posts, start=1)
-    )
-    message = f"Here are the latest posts from Stackwire:\n\n{post_details}"
-
     sent_count = 0
     for email in Member.objects.values_list("email", flat=True).iterator():
-        send_mail(
-            "The latest from Stackwire",
-            message,
+        message = EmailMessage(
+            "email/newsletter.tpl",
+            {"posts": posts},
             settings.EMAIL_HOST_USER,
             [email],
-            fail_silently=False,
         )
+        sent_count += message.send(fail_silently=False)
+
+    return sent_count
 
 @shared_task
 def landing_page_feed():
