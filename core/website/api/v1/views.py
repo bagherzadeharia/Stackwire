@@ -6,6 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.generics import GenericAPIView
 
 from website.tasks import landing_page_feed
+from website.models import Member
 from website.api.v1.serializers import (
     MessageSerializer,
     NewsletterSignUpSerializer,
@@ -29,10 +30,30 @@ class IndexAPIView(APIView):
 
 class NewsletterSignUpAPIView(GenericAPIView):
     serializer_class = NewsletterSignUpSerializer
+    permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
-        pass
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
+        email = serializer.validated_data["email"].strip().lower()
+        if Member.objects.filter(email__iexact=email).exists():
+            return Response(
+                {
+                    "already_member": True,
+                    "message": "You're already a member of the newsletter.",
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        Member.objects.create(email=email)
+        return Response(
+            {
+                "already_member": False,
+                "message": f"You've been added as a member. Future newsletters will be sent to {email}.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 class MessageAPIView(GenericAPIView):
     serializer_class = MessageSerializer
