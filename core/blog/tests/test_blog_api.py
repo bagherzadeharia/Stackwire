@@ -64,7 +64,7 @@ class BlogAPITests(APITestCase):
 
     def test_post_detail_includes_author_and_comments(self):
         comment = Comment.objects.create(
-            post=self.post, user=self.reader, content="A helpful comment"
+            post=self.post, user=self.reader, content="A helpful comment", approved=True
         )
 
         response = self.client.get(f"/blog/api/v1/posts/{self.post.slug}/")

@@ -20,6 +20,8 @@ class Comment(models.Model):
 @receiver([pre_save, pre_delete], sender=Comment)
 def post_comment_cache(sender, instance, **kwargs):
     slug = instance.post.slug
-    cache.delete_pattern(f"posts:single:*/{slug}/*")
-    print(slug)
-    print("Test")
+
+    if hasattr(cache, "delete_pattern"):
+        transaction.on_commit(lambda: cache.delete_pattern(f"posts:single:{slug}:*"))
+    else:
+        transaction.on_commit(lambda: cache.clear())

@@ -28,6 +28,14 @@ jobs:
           CELERY_BROKER_URL=${{ secrets.CELERY_BROKER_URL }}
           EOF
 
+          cat > frontend/.env <<'EOF'
+          APP_URL=${{ secrets.APP_URL }}
+
+          VITE_API_MODE=${{ secrets.VITE_API_MODE }}
+          VITE_DRF_BASE_URL=${{ secrets.VITE_DRF_BASE_URL }}
+          VITE_DRF_BLOG_PREFIX=${{ secrets.VITE_DRF_BLOG_PREFIX }}
+          EOF
+
       - name: Setup docker-compose
         run: docker compose up -d --build core redis-stackwire
 
