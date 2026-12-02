@@ -414,6 +414,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             </label>
             <input
               id="current-password"
+              name="old_password"
               type="password"
               required
               autoComplete="current-password"
@@ -434,6 +435,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </label>
               <input
                 id="new-password"
+                name="new_password"
                 type="password"
                 required
                 autoComplete="new-password"
@@ -453,6 +455,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </label>
               <input
                 id="confirm-new-password"
+                name="new_password_repeat"
                 type="password"
                 required
                 autoComplete="new-password"

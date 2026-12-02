@@ -111,7 +111,14 @@ export interface PostFilterParams {
   category?: string;
   tag?: string;
   search?: string;
-  ordering?: '-created_at' | 'created_at' | '-views_count' | '-likes_count';
+  ordering?:
+    | 'newest'
+    | 'oldest'
+    | 'popular'
+    | '-created_at'
+    | 'created_at'
+    | '-views_count'
+    | '-likes_count';
   page?: number;
   page_size?: number;
 }

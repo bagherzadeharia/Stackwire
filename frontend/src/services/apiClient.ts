@@ -26,9 +26,26 @@ const STORAGE_KEYS = {
   USERS: 'drf_blog_users_v1',
   AUTH_USER: 'drf_auth_user_v1',
   AUTH_TOKENS: 'drf_auth_tokens_v1',
+  AUTH_REFRESH_TOKEN: 'drf_auth_refresh_v1',
+  AUTH_SESSION_ACCESS: 'drf_auth_session_access_v1',
   API_CONFIG: 'drf_api_config_v1',
   BOOKMARKS: 'drf_user_bookmarks_v1',
 };
+
+const ACCESS_COOKIE_NAMES = [
+  'access_token',
+  'access',
+  'jwt',
+  'jwt_access',
+  'jwt_token',
+  'auth_token',
+  'token',
+  'authorization',
+];
+
+const REFRESH_COOKIE_NAMES = ['refresh_token', 'refresh', 'jwt_refresh'];
+
+export const AUTH_CHANGED_EVENT = 'stackwire:auth-changed';
 
 export interface APIConfig {
   mode: 'mock' | 'live';
@@ -103,13 +120,89 @@ function setStored<T>(key: string, data: T): void {
   }
 }
 
+function stripBearerPrefix(raw: string | null): string {
+  if (!raw) return '';
+  const unquoted = raw.trim().replace(/^"(.*)"$/, '$1').trim();
+  return unquoted.replace(/^(?:Bearer|JWT|Token)\s+/i, '').trim();
+}
+
+function isLikelyJwt(value: string): boolean {
+  return /^[A-Za-z0-9_=-]+\.[A-Za-z0-9_=-]+\.[A-Za-z0-9_=-]+$/.test(value);
+}
+
+function getJwtRemainingSeconds(token: string): number | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return null;
+    const expMs = payload.exp > 1e12 ? payload.exp : payload.exp * 1000;
+    const remainingSec = Math.floor((expMs - Date.now()) / 1000);
+    return remainingSec > 0 ? remainingSec : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseBrowserCookies(): Map<string, string> {
+  const map = new Map<string, string>();
+  if (typeof document === 'undefined' || !document.cookie) return map;
+  const pairs = document.cookie.split(';');
+  for (const pair of pairs) {
+    const eqIndex = pair.indexOf('=');
+    if (eqIndex <= 0) continue;
+    const rawKey = pair.slice(0, eqIndex).trim().toLowerCase();
+    const rawVal = pair.slice(eqIndex + 1).trim();
+    if (!rawKey || !rawVal) continue;
+    try {
+      map.set(rawKey, stripBearerPrefix(decodeURIComponent(rawVal)));
+    } catch {
+      map.set(rawKey, stripBearerPrefix(rawVal));
+    }
+  }
+  return map;
+}
+
+function writeCookie(name: string, value: string, maxAgeSeconds?: number | null): void {
+  if (typeof document === 'undefined') return;
+  const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    'Path=/',
+    'SameSite=Lax',
+  ];
+  if (typeof maxAgeSeconds === 'number' && maxAgeSeconds >= 0) {
+    parts.push(`Max-Age=${Math.floor(maxAgeSeconds)}`);
+  }
+  if (isHttps) {
+    parts.push('Secure');
+  }
+  document.cookie = parts.join('; ');
+}
+
+function deleteCookie(name: string): void {
+  if (typeof document === 'undefined') return;
+  const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
+  const parts = [
+    `${name}=`,
+    'Path=/',
+    'Max-Age=0',
+    'SameSite=Lax',
+  ];
+  if (isHttps) {
+    parts.push('Secure');
+  }
+  document.cookie = parts.join('; ');
+}
+
 class DRFApiService {
   private config: APIConfig;
   private categoriesMap = new Map<number, Category>();
   private tagsMap = new Map<number, Tag>();
   private usersMap = new Map<number, User>();
   private taxonomyLoaded = false;
-  private refreshPromise: Promise<JWTTokens | null> | null = null;
 
   constructor() {
     const storedConfig = getStored<Partial<APIConfig>>(STORAGE_KEYS.API_CONFIG, defaultApiConfig);
@@ -118,6 +211,16 @@ class DRFApiService {
       ...storedConfig,
       blogPrefix: storedConfig.blogPrefix || defaultApiConfig.blogPrefix,
     };
+
+    // Remove any legacy localStorage/sessionStorage token copies so auth cookies are the sole source of truth
+    try {
+      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKENS);
+      localStorage.removeItem(STORAGE_KEYS.AUTH_REFRESH_TOKEN);
+      sessionStorage.removeItem(STORAGE_KEYS.AUTH_SESSION_ACCESS);
+    } catch {
+      // ignore storage cleanup errors
+    }
+
     // Seed initial mock data if empty
     if (!localStorage.getItem(STORAGE_KEYS.POSTS)) {
       setStored(STORAGE_KEYS.POSTS, INITIAL_POSTS);
@@ -140,16 +243,74 @@ class DRFApiService {
     setStored(STORAGE_KEYS.API_CONFIG, this.config);
   }
 
+  private emitAuthChanged(): void {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+    }
+  }
+
   public getTokens(): JWTTokens | null {
-    return getStored<JWTTokens | null>(STORAGE_KEYS.AUTH_TOKENS, null);
+    const cookies = parseBrowserCookies();
+
+    let access = '';
+    for (const key of ACCESS_COOKIE_NAMES) {
+      const candidate = cookies.get(key) || '';
+      if (candidate && isLikelyJwt(candidate)) {
+        access = candidate;
+        break;
+      }
+    }
+
+    if (!access) {
+      for (const [key, candidate] of cookies.entries()) {
+        if (
+          (key.includes('jwt') || key.includes('access') || key.includes('auth')) &&
+          !key.includes('refresh') &&
+          !key.includes('csrf') &&
+          !key.includes('session') &&
+          isLikelyJwt(candidate)
+        ) {
+          access = candidate;
+          break;
+        }
+      }
+    }
+
+    let refresh = '';
+    for (const key of REFRESH_COOKIE_NAMES) {
+      const candidate = cookies.get(key) || '';
+      if (candidate && isLikelyJwt(candidate)) {
+        refresh = candidate;
+        break;
+      }
+    }
+
+    if (!access) return null;
+    return { access, refresh };
   }
 
   public setTokens(tokens: JWTTokens | null) {
-    if (tokens) {
-      setStored(STORAGE_KEYS.AUTH_TOKENS, tokens);
+    if (tokens && tokens.access) {
+      const maxAge = getJwtRemainingSeconds(tokens.access);
+      writeCookie('access_token', tokens.access, maxAge);
+      if (tokens.refresh) {
+        writeCookie('refresh_token', tokens.refresh, getJwtRemainingSeconds(tokens.refresh));
+      }
     } else {
-      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKENS);
+      for (const name of [...ACCESS_COOKIE_NAMES, ...REFRESH_COOKIE_NAMES]) {
+        deleteCookie(name);
+      }
     }
+
+    try {
+      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKENS);
+      localStorage.removeItem(STORAGE_KEYS.AUTH_REFRESH_TOKEN);
+      sessionStorage.removeItem(STORAGE_KEYS.AUTH_SESSION_ACCESS);
+    } catch {
+      // ignore storage cleanup errors
+    }
+
+    this.emitAuthChanged();
   }
 
   public getCurrentUser(): User | null {
@@ -608,38 +769,78 @@ class DRFApiService {
       : `${this.config.baseUrl.replace(/\/$/, '')}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
   }
 
+  private extractTokensFromResponse(
+    res: Response,
+    body: unknown
+  ): { access: string; refresh: string } {
+    const bodyObj = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+    const nestedTokens =
+      bodyObj.tokens && typeof bodyObj.tokens === 'object'
+        ? (bodyObj.tokens as Record<string, unknown>)
+        : bodyObj.data && typeof bodyObj.data === 'object'
+        ? (bodyObj.data as Record<string, unknown>)
+        : bodyObj;
+
+    const pickString = (obj: Record<string, unknown>, keys: string[]): string => {
+      for (const k of keys) {
+        const val = obj[k];
+        if (typeof val === 'string' && val.trim()) {
+          return stripBearerPrefix(val);
+        }
+      }
+      return '';
+    };
+
+    const headerAccess =
+      stripBearerPrefix(res.headers.get('Authorization')) ||
+      stripBearerPrefix(res.headers.get('X-Authorization')) ||
+      stripBearerPrefix(res.headers.get('X-Access-Token')) ||
+      stripBearerPrefix(res.headers.get('Access-Token')) ||
+      stripBearerPrefix(res.headers.get('X-JWT-Token'));
+
+    const headerRefresh =
+      stripBearerPrefix(res.headers.get('X-Refresh-Token')) ||
+      stripBearerPrefix(res.headers.get('Refresh-Token'));
+
+    const access =
+      pickString(nestedTokens, ['access', 'access_token', 'token', 'jwt']) ||
+      pickString(bodyObj, ['access', 'access_token', 'token', 'jwt']) ||
+      headerAccess;
+
+    const refresh =
+      pickString(nestedTokens, ['refresh', 'refresh_token']) ||
+      pickString(bodyObj, ['refresh', 'refresh_token']) ||
+      headerRefresh;
+
+    return { access, refresh };
+  }
+
   // --- Real HTTP Fetcher for Live DRF Backend ---
-  private async liveFetch<T>(
+  private async liveFetchWithResponse<T>(
     endpoint: string,
     options: RequestInit = {},
     fetchOpts: { skipAuthHeader?: boolean; skipAuthRefresh?: boolean } = {}
-  ): Promise<T> {
+  ): Promise<{ data: T; response: Response }> {
     const url = this.buildLiveUrl(endpoint);
-    const executeRequest = async (accessToken?: string): Promise<Response> => {
-      const headers = new Headers(options.headers || {});
-      headers.set('Accept', 'application/json');
-      if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
-        headers.set('Content-Type', 'application/json');
-      }
-      if (!fetchOpts.skipAuthHeader && accessToken) {
-        headers.set('Authorization', `Bearer ${accessToken}`);
-      }
-      return fetch(url, { ...options, headers });
-    };
+    const headers = new Headers(options.headers || {});
+    headers.set('Accept', 'application/json');
+    if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
 
+    // Always inspect auth cookies on every API request and send Bearer if a JWT cookie exists
     const currentTokens = this.getTokens();
-    let res = await executeRequest(currentTokens?.access);
+    const sentAccessToken = !fetchOpts.skipAuthHeader ? currentTokens?.access : undefined;
+    if (sentAccessToken) {
+      headers.set('Authorization', `Bearer ${sentAccessToken}`);
+    }
 
-    if (
-      res.status === 401 &&
-      !fetchOpts.skipAuthRefresh &&
-      !fetchOpts.skipAuthHeader &&
-      currentTokens?.refresh
-    ) {
-      const refreshed = await this.refreshAccessToken();
-      if (refreshed?.access) {
-        res = await executeRequest(refreshed.access);
-      }
+    const res = await fetch(url, { ...options, headers });
+
+    // Never mint or refresh tokens outside login; clear invalid/expired cookie token on 401
+    if (res.status === 401 && sentAccessToken) {
+      this.setTokens(null);
+      this.setCurrentUser(null);
     }
 
     if (!res.ok) {
@@ -647,67 +848,27 @@ class DRFApiService {
       throw new Error(this.extractDRFErrorMessage(errBody, res.statusText, res.status));
     }
     if (res.status === 204) {
-      return undefined as T;
+      return { data: undefined as T, response: res };
     }
     const text = await res.text();
-    if (!text) return undefined as T;
+    if (!text) return { data: undefined as T, response: res };
     try {
-      return JSON.parse(text) as T;
+      return { data: JSON.parse(text) as T, response: res };
     } catch {
-      return text as unknown as T;
+      return { data: text as unknown as T, response: res };
     }
+  }
+
+  private async liveFetch<T>(
+    endpoint: string,
+    options: RequestInit = {},
+    fetchOpts: { skipAuthHeader?: boolean; skipAuthRefresh?: boolean } = {}
+  ): Promise<T> {
+    const { data } = await this.liveFetchWithResponse<T>(endpoint, options, fetchOpts);
+    return data;
   }
 
   // --- ACCOUNTS APP (/accounts/api/v1/*) ---
-  public async refreshAccessToken(): Promise<JWTTokens | null> {
-    const existing = this.getTokens();
-    if (!existing?.refresh) return null;
-
-    if (this.config.mode !== 'live') {
-      return existing;
-    }
-
-    if (this.refreshPromise) {
-      return this.refreshPromise;
-    }
-
-    this.refreshPromise = (async () => {
-      try {
-        const res = await fetch(this.buildLiveUrl('/accounts/api/v1/jwt/refresh/'), {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ refresh: existing.refresh }),
-        });
-        if (!res.ok) {
-          this.setTokens(null);
-          this.setCurrentUser(null);
-          return null;
-        }
-        const data = (await res.json()) as { access?: string; refresh?: string };
-        if (!data?.access) {
-          this.setTokens(null);
-          this.setCurrentUser(null);
-          return null;
-        }
-        const nextTokens: JWTTokens = {
-          access: data.access,
-          refresh: data.refresh || existing.refresh,
-        };
-        this.setTokens(nextTokens);
-        return nextTokens;
-      } catch {
-        return null;
-      } finally {
-        this.refreshPromise = null;
-      }
-    })();
-
-    return this.refreshPromise;
-  }
-
   public async verifyToken(token?: string): Promise<boolean> {
     const access = token || this.getTokens()?.access;
     if (!access) return false;
@@ -730,7 +891,7 @@ class DRFApiService {
 
   public async login(email: string, _password?: string): Promise<{ user: User; tokens: JWTTokens }> {
     if (this.config.mode === 'live') {
-      const res = await this.liveFetch<Record<string, unknown>>(
+      const { data: res, response } = await this.liveFetchWithResponse<Record<string, unknown>>(
         '/accounts/api/v1/jwt/create/',
         {
           method: 'POST',
@@ -738,19 +899,14 @@ class DRFApiService {
         },
         { skipAuthHeader: true, skipAuthRefresh: true }
       );
-      const rawTokens =
-        res.tokens && typeof res.tokens === 'object'
-          ? (res.tokens as Record<string, unknown>)
-          : res;
-      const access = typeof rawTokens.access === 'string' ? rawTokens.access : '';
-      const refresh = typeof rawTokens.refresh === 'string' ? rawTokens.refresh : '';
+      const { access, refresh } = this.extractTokensFromResponse(response, res);
       if (!access) {
         throw new Error('Authentication server did not return an access token.');
       }
       const tokens: JWTTokens = { access, refresh };
       this.setTokens(tokens);
 
-      if (res.user && typeof res.user === 'object') {
+      if (res && typeof res === 'object' && res.user && typeof res.user === 'object') {
         const user = this.normalizeUser(res.user);
         this.setCurrentUser(user);
         return { user, tokens };
@@ -760,20 +916,23 @@ class DRFApiService {
       return { user, tokens };
     }
 
-    // Mock DRF Sim: Look up user by email
+    // Mock DRF Sim: Look up user by email (only login creates a new token)
     await new Promise((r) => setTimeout(r, 220));
     const users = getStored<User[]>(STORAGE_KEYS.USERS, INITIAL_USERS);
     let user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
     if (!user) {
-      // Default to user 1 (Elena Vasquez) or user 4 (Aria)
       user = users[0];
     }
 
     const normalizedUser = this.normalizeUser(user);
     const tokens: JWTTokens = {
-      access: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(JSON.stringify({ user_id: normalizedUser.id, exp: Date.now() + 3600000 }))}.mock_sig`,
-      refresh: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(JSON.stringify({ user_id: normalizedUser.id, type: 'refresh' }))}.mock_refresh`,
+      access: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(
+        JSON.stringify({ user_id: normalizedUser.id, exp: Math.floor(Date.now() / 1000) + 3600 })
+      )}.mock_sig`,
+      refresh: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${btoa(
+        JSON.stringify({ user_id: normalizedUser.id, type: 'refresh', exp: Math.floor(Date.now() / 1000) + 86400 })
+      )}.mock_refresh`,
     };
 
     this.setCurrentUser(normalizedUser);
@@ -808,7 +967,7 @@ class DRFApiService {
         requestBody.password2 = payload.confirm_password;
       }
 
-      const res = await this.liveFetch<Record<string, unknown>>(
+      const { data: res } = await this.liveFetchWithResponse<Record<string, unknown>>(
         '/accounts/api/v1/sign-up/',
         {
           method: 'POST',
@@ -817,32 +976,12 @@ class DRFApiService {
         { skipAuthHeader: true, skipAuthRefresh: true }
       );
 
-      const rawTokens =
-        res && typeof res === 'object' && res.tokens && typeof res.tokens === 'object'
-          ? (res.tokens as Record<string, unknown>)
-          : res;
-      const access =
-        rawTokens && typeof rawTokens.access === 'string' ? rawTokens.access : '';
-      const refresh =
-        rawTokens && typeof rawTokens.refresh === 'string' ? rawTokens.refresh : '';
-
-      if (access) {
-        const tokens: JWTTokens = { access, refresh };
-        this.setTokens(tokens);
-        const user =
-          res?.user && typeof res.user === 'object'
-            ? this.normalizeUser(res.user)
-            : await this.getUserProfile();
-        this.setCurrentUser(user);
-        return { user, tokens, requiresActivation: false };
-      }
-
       const message =
         typeof res?.detail === 'string'
           ? res.detail
           : typeof res?.message === 'string'
           ? res.message
-          : `Account created! We sent an activation link to ${payload.email}. Please activate your account before signing in.`;
+          : `Account created! Please check ${payload.email} for your activation link, then sign in.`;
 
       return { requiresActivation: true, message };
     }
@@ -867,14 +1006,10 @@ class DRFApiService {
     users.push(newUser);
     setStored(STORAGE_KEYS.USERS, users);
 
-    const tokens: JWTTokens = {
-      access: `mock_jwt_access_${Date.now()}`,
-      refresh: `mock_jwt_refresh_${Date.now()}`,
+    return {
+      requiresActivation: true,
+      message: `Account created for ${payload.email}. Sign in to obtain your JWT session token.`,
     };
-
-    this.setCurrentUser(newUser);
-    this.setTokens(tokens);
-    return { user: newUser, tokens, requiresActivation: false };
   }
 
   public async confirmAccountActivation(
@@ -1117,11 +1252,8 @@ class DRFApiService {
       const endpoint = '/accounts/api/v1/change/password/';
       const body = JSON.stringify({
         old_password: currentPassword,
-        current_password: currentPassword,
         new_password: newPassword,
-        confirm_password: confirmed,
-        new_password1: newPassword,
-        new_password2: confirmed,
+        new_password_repeat: confirmed,
       });
 
       let res: Record<string, unknown> | undefined;
@@ -1273,9 +1405,13 @@ class DRFApiService {
         }
         if (params.search) query.set('search', params.search);
         if (params.ordering) {
-          const mappedOrdering =
-            params.ordering === '-views_count' ? '-views' : params.ordering;
-          query.set('ordering', mappedOrdering);
+          const mappedSort =
+            params.ordering === 'oldest' || params.ordering === 'created_at'
+              ? 'oldest'
+              : params.ordering === 'popular' || params.ordering === '-views_count'
+              ? 'popular'
+              : 'newest';
+          query.set('sort', mappedSort);
         }
         if (params.page && params.page > 1) query.set('page', String(params.page));
         if (params.page_size && (params.page_size !== 12 || (!hasCategory && !hasTag))) {
@@ -1356,16 +1492,16 @@ class DRFApiService {
       );
     }
 
-    // Ordering (matching DRF ordering parameter)
+    // Sorting (matching DRF ?sort=newest|oldest|popular query parameter)
     if (params.ordering) {
-      if (params.ordering === '-views_count') {
+      if (params.ordering === 'popular' || params.ordering === '-views_count') {
         posts.sort((a, b) => b.views_count - a.views_count);
       } else if (params.ordering === '-likes_count') {
         posts.sort((a, b) => b.likes_count - a.likes_count);
-      } else if (params.ordering === 'created_at') {
+      } else if (params.ordering === 'oldest' || params.ordering === 'created_at') {
         posts.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
       } else {
-        // default '-created_at'
+        // default 'newest' / '-created_at'
         posts.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
       }
     }

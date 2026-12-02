@@ -29,7 +29,13 @@ export const PostsListPage: React.FC<PostsListPageProps> = ({
 
   const currentCategory = filters.category || 'all';
   const currentTag = filters.tag || '';
-  const currentOrdering = filters.ordering || '-created_at';
+  const rawOrdering = filters.ordering || 'newest';
+  const currentSort: 'newest' | 'oldest' | 'popular' =
+    rawOrdering === 'oldest' || rawOrdering === 'created_at'
+      ? 'oldest'
+      : rawOrdering === 'popular' || rawOrdering === '-views_count'
+      ? 'popular'
+      : 'newest';
   const currentSearch = filters.search || '';
 
   const activeCategoryObj = categories.find(
@@ -40,14 +46,14 @@ export const PostsListPage: React.FC<PostsListPageProps> = ({
     currentCategory !== 'all' ||
     currentTag !== '' ||
     currentSearch.trim() !== '' ||
-    (filters.ordering && filters.ordering !== '-created_at');
+    currentSort !== 'newest';
 
   const handleResetFilters = () => {
     onFilterChange({
       category: 'all',
       tag: undefined,
       search: '',
-      ordering: '-created_at',
+      ordering: 'newest',
       page: 1,
     });
   };
@@ -102,13 +108,18 @@ export const PostsListPage: React.FC<PostsListPageProps> = ({
         <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-700 dark:text-zinc-300 self-start">
           <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
           <select
-            value={currentOrdering}
-            onChange={(e) => onFilterChange({ ordering: e.target.value as any, page: 1 })}
+            value={currentSort}
+            onChange={(e) =>
+              onFilterChange({
+                ordering: e.target.value as 'newest' | 'oldest' | 'popular',
+                page: 1,
+              })
+            }
             className="bg-transparent border-none text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer pr-1"
           >
-            <option value="-created_at">Newest</option>
-            <option value="created_at">Oldest</option>
-            <option value="-views_count">Most Views</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="popular">Most Views</option>
           </select>
         </div>
 

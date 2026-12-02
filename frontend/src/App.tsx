@@ -137,11 +137,16 @@ const MainAppContent: React.FC = () => {
     const searchParams = new URLSearchParams(window.location.search);
     const initialCategory = searchParams.get('category') || 'all';
     const initialTag = searchParams.get('tag') || undefined;
+    const rawSort = searchParams.get('sort');
+    const initialOrdering: PostFilterParams['ordering'] =
+      rawSort === 'oldest' || rawSort === 'popular' || rawSort === 'newest'
+        ? rawSort
+        : 'newest';
     return {
       category: initialCategory,
       tag: initialTag,
       search: '',
-      ordering: '-created_at',
+      ordering: initialOrdering,
       page: 1,
       page_size: 12,
     };
@@ -159,6 +164,11 @@ const MainAppContent: React.FC = () => {
       const searchParams = new URLSearchParams(window.location.search);
       const urlCategory = searchParams.get('category') || 'all';
       const urlTag = searchParams.get('tag') || undefined;
+      const rawSort = searchParams.get('sort');
+      const urlSort: PostFilterParams['ordering'] =
+        rawSort === 'oldest' || rawSort === 'popular' || rawSort === 'newest'
+          ? rawSort
+          : 'newest';
       setRequestedAuthorUsername(authorUsername);
       setSelectedAuthor(authorUsername ? api.findAuthorByUsername(authorUsername) : null);
       setRequestedPostSlug(postSlug);
@@ -173,9 +183,11 @@ const MainAppContent: React.FC = () => {
       setActiveTab(nextTab);
       if (nextTab === 'posts' && !postSlug) {
         setFilters((prev) =>
-          prev.category === urlCategory && prev.tag === urlTag
+          prev.category === urlCategory &&
+          prev.tag === urlTag &&
+          prev.ordering === urlSort
             ? prev
-            : { ...prev, category: urlCategory, tag: urlTag, page: 1 }
+            : { ...prev, category: urlCategory, tag: urlTag, ordering: urlSort, page: 1 }
         );
       }
     };
@@ -302,7 +314,9 @@ const MainAppContent: React.FC = () => {
         activeTab === 'posts' &&
         !selectedPost &&
         !selectedAuthor &&
-        (newFilters.category !== undefined || 'tag' in newFilters)
+        (newFilters.category !== undefined ||
+          'tag' in newFilters ||
+          newFilters.ordering !== undefined)
       ) {
         const query = new URLSearchParams();
         if (next.category && next.category !== 'all') {
@@ -310,6 +324,15 @@ const MainAppContent: React.FC = () => {
         }
         if (next.tag) {
           query.set('tag', next.tag);
+        }
+        if (next.ordering) {
+          const mappedSort =
+            next.ordering === 'oldest' || next.ordering === 'created_at'
+              ? 'oldest'
+              : next.ordering === 'popular' || next.ordering === '-views_count'
+              ? 'popular'
+              : 'newest';
+          query.set('sort', mappedSort);
         }
         const qs = query.toString();
         const targetUrl = qs ? `/posts?${qs}` : '/posts';
