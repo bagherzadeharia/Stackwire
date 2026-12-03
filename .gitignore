@@ -181,3 +181,6 @@ frontend/.DS_Store
 frontend/*.log
 frontend/.env*
 frontend/!.env.example
+
+# Gunicorn
+.gunicorn/
