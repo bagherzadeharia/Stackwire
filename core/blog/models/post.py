@@ -1,4 +1,6 @@
 import math
+from urllib.parse import quote
+
 from django.urls import reverse
 from django.conf import settings
 from django.core.cache import cache
@@ -39,7 +41,7 @@ class Post(models.Model):
         return reverse("blog:api-v1:posts-detail", kwargs={"slug": self.slug})
 
     def get_full_url(self):
-        return settings.SITE_URL.rstrip("/") + self.get_absolute_url()
+        return f"{settings.FRONTEND_URL}/posts/{quote(self.slug, safe='')}"
 
     def get_reading_time(self):
         averageWRPM = 233
@@ -54,12 +56,24 @@ class Post(models.Model):
 
 @receiver([post_save, post_delete], sender=Post)
 def posts_list_cache(sender, instance, **kwargs):
-    transaction.on_commit(lambda: cache.delete_pattern("posts:list:*"))
+    def invalidate_cache_patterns():
+        if hasattr(cache, "delete_pattern"):
+            cache.delete_pattern("posts:list:*")
+        else:
+            cache.delete("landing")
+
+    transaction.on_commit(invalidate_cache_patterns)
 
     for cat in instance.category.all():
-        transaction.on_commit(lambda: cache.delete_pattern(f"posts:category:{cat.slug}:*"))
+        def invalidate_category_cache(slug=cat.slug):
+            if hasattr(cache, "delete_pattern"):
+                cache.delete_pattern(f"posts:category:{slug}:*")
+        transaction.on_commit(invalidate_category_cache)
 
     for tag in instance.tags.all():
-        transaction.on_commit(lambda: cache.delete_pattern(f"posts:tag:{tag.slug}:*"))
+        def invalidate_tag_cache(slug=tag.slug):
+            if hasattr(cache, "delete_pattern"):
+                cache.delete_pattern(f"posts:tag:{slug}:*")
+        transaction.on_commit(invalidate_tag_cache)
 
     transaction.on_commit(lambda: cache.delete("landing"))
