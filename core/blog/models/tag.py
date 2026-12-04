@@ -1,5 +1,6 @@
 from django.urls import reverse
 from django.conf import settings
+from urllib.parse import urlencode
 from django.core.cache import cache
 from django.dispatch import receiver
 from django.utils.text import slugify
@@ -24,7 +25,8 @@ class Tag(models.Model):
         return reverse('blog:api-v1:tag', kwargs={'slug': self.slug,})
 
     def get_full_url(self):
-        return settings.SITE_URL.rstrip("/") + self.get_absolute_url()
+        query = urlencode({"tag": self.slug})
+        return f"{settings.FRONTEND_URL}/posts?{query}"
 
     def __str__(self):
         return self.name

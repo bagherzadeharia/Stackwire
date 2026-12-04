@@ -2,32 +2,38 @@ from django.urls import reverse
 from django.http import Http404
 from rest_framework import status
 from django.core.cache import cache
+from rest_framework.generics import (
+    ListAPIView,
+    GenericAPIView,
+)
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.generics import GenericAPIView
+from rest_framework.filters import SearchFilter
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.viewsets import ReadOnlyModelViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from django.contrib.humanize.templatetags.humanize import naturaltime
 
 from blog.models import (
-    Post,
-    Category,
     Tag,
+    Post,
     Comment,
+    Category,
 )
 from accounts.models import User
 from blog.api.v1.serializers import (
+    TagSerializer,
     PostSerializer,
     CommentSerializer,
+    CategorySerializer,
 )
 from blog.api.v1.pagination import PostResultPagination
 
-class PostViewSet(ModelViewSet):
+class PostViewSet(ReadOnlyModelViewSet):
     serializer_class = PostSerializer
     pagination_class = PostResultPagination
 
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = {
         "category": [
             "exact",
@@ -88,7 +94,6 @@ class PostViewSet(ModelViewSet):
                 post_id=instance.id,
                 approved=True
             )
-            print(comments)
 
             data = self.get_serializer(instance).data
 
@@ -126,6 +131,17 @@ class PostViewSet(ModelViewSet):
             cache.set(key, data, timeout=(24 * 3600))
 
         return Response(data)
+
+
+class CategoryListAPIView(ListAPIView):
+    queryset = Category.objects.order_by("name")
+    serializer_class = CategorySerializer
+
+
+class TagListAPIView(ListAPIView):
+    queryset = Tag.objects.order_by("name")
+    serializer_class = TagSerializer
+
 
 class CategoryPostListView(GenericAPIView):
     serializer_class = PostSerializer

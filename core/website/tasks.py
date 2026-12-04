@@ -1,17 +1,17 @@
 from celery import shared_task
 from django.conf import settings
 from django.core.cache import cache
-from mail_templated import EmailMessage
 from django.utils.timezone import (
     now,
     timedelta,
 )
+from mail_templated import EmailMessage
 
-from website.models import Member
 from blog.models import (
     Post,
     Category,
 )
+from website.models import Member
 from blog.api.v1.serializers import PostSerializer
 
 @shared_task
@@ -28,7 +28,7 @@ def send_newsletter():
     for email in Member.objects.values_list("email", flat=True).iterator():
         message = EmailMessage(
             "email/newsletter.tpl",
-            {"posts": posts},
+            {"posts": posts, "site_url": settings.SITE_URL.rstrip("/")},
             settings.EMAIL_HOST_USER,
             [email],
         )

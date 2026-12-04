@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
 import { api } from '../services/apiClient';
 
@@ -15,6 +15,12 @@ export const ActivationConfirmPage: React.FC<ActivationConfirmPageProps> = ({
 }) => {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState<string>('Verifying your activation link...');
+  const [redirectSeconds, setRedirectSeconds] = useState(5);
+  const onNavigateToHomeRef = useRef(onNavigateToHome);
+
+  useEffect(() => {
+    onNavigateToHomeRef.current = onNavigateToHome;
+  }, [onNavigateToHome]);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,6 +52,23 @@ export const ActivationConfirmPage: React.FC<ActivationConfirmPageProps> = ({
     };
   }, [token]);
 
+  useEffect(() => {
+    if (status !== 'success') return;
+
+    let secondsRemaining = 5;
+    setRedirectSeconds(secondsRemaining);
+    const interval = window.setInterval(() => {
+      secondsRemaining -= 1;
+      setRedirectSeconds(secondsRemaining);
+      if (secondsRemaining <= 0) {
+        window.clearInterval(interval);
+        onNavigateToHomeRef.current();
+      }
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [status]);
+
   return (
     <div className="min-h-screen w-full flex items-center justify-center px-4 sm:px-6 py-8">
       <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-6">
@@ -73,10 +96,20 @@ export const ActivationConfirmPage: React.FC<ActivationConfirmPageProps> = ({
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {message}
+            {status === 'success' &&
+              ` You are signed in. Redirecting to the home page in ${redirectSeconds} seconds.`}
           </p>
         </div>
 
-        {status !== 'loading' && (
+        {status === 'success' ? (
+          <button
+            type="button"
+            onClick={onNavigateToHome}
+            className="w-full py-2.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Go to Home now</span>
+          </button>
+        ) : status === 'error' ? (
           <div className="flex flex-col gap-2.5">
             <button
               type="button"
@@ -94,7 +127,7 @@ export const ActivationConfirmPage: React.FC<ActivationConfirmPageProps> = ({
               <span>Back to Home</span>
             </button>
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

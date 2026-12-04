@@ -50,8 +50,8 @@ RUN npm install
 COPY . .
 
 # Build-time environment variables for Vite bundle compilation
-ARG VITE_API_MODE=mock
-ARG VITE_DRF_BASE_URL=http://127.0.0.1:8000
+ARG VITE_API_MODE=live
+ARG VITE_DRF_BASE_URL=
 
 ENV VITE_API_MODE=${VITE_API_MODE}
 ENV VITE_DRF_BASE_URL=${VITE_DRF_BASE_URL}

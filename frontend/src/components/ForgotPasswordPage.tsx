@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, KeyRound, Mail, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Loader2, Mail, Send } from 'lucide-react';
 import { api } from '../services/apiClient';
+
+type ResetTokenValidation = {
+  token: string | null;
+  status: 'idle' | 'pending' | 'valid' | 'invalid';
+  message?: string;
+};
 
 interface ForgotPasswordPageProps {
   resetToken?: string | null;
@@ -19,8 +25,58 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetTokenValidation, setResetTokenValidation] = useState<ResetTokenValidation>(() => ({
+    token: resetToken ?? null,
+    status: resetToken ? 'pending' : 'idle',
+  }));
 
-  const isConfirmMode = Boolean(resetToken && resetToken.trim());
+  const isConfirmMode = Boolean(resetToken);
+  const tokenValidationMatches = resetTokenValidation.token === resetToken;
+  const isResetTokenValid =
+    isConfirmMode && tokenValidationMatches && resetTokenValidation.status === 'valid';
+  const isValidatingResetToken =
+    isConfirmMode &&
+    (!tokenValidationMatches || resetTokenValidation.status === 'pending');
+
+  useEffect(() => {
+    setIsSubmitted(false);
+    setError(null);
+    setConfirmMessage(null);
+    setNewPassword('');
+    setConfirmPassword('');
+
+    if (!resetToken || !resetToken.trim()) {
+      setResetTokenValidation({ token: resetToken ?? null, status: 'idle' });
+      return;
+    }
+
+    let cancelled = false;
+    setResetTokenValidation({ token: resetToken, status: 'pending' });
+
+    api
+      .validatePasswordResetToken(resetToken)
+      .then(() => {
+        if (!cancelled) {
+          setResetTokenValidation({ token: resetToken, status: 'valid' });
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setResetTokenValidation({
+            token: resetToken,
+            status: 'invalid',
+            message:
+              err instanceof Error
+                ? err.message
+                : 'Unable to verify this password reset link.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resetToken]);
 
   const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +129,47 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  if (isConfirmMode && !isResetTokenValid) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center px-4 sm:px-6 py-8">
+        <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-6">
+          <div className="space-y-2">
+            <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+              {isValidatingResetToken ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+              )}
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              {isValidatingResetToken ? 'Checking reset link...' : 'Invalid reset link'}
+            </h1>
+            <p
+              role={isValidatingResetToken ? 'status' : 'alert'}
+              className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed"
+            >
+              {isValidatingResetToken
+                ? 'Please wait while we verify your link.'
+                : resetTokenValidation.message ||
+                  'This password reset link is invalid or expired. Please request a new one.'}
+            </p>
+          </div>
+
+          {!isValidatingResetToken && (
+            <button
+              type="button"
+              onClick={onNavigateToLogin}
+              className="w-full py-2.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Sign In</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center px-4 sm:px-6 py-8">

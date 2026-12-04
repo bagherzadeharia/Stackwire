@@ -4,8 +4,8 @@ from django_summernote.admin import SummernoteModelAdmin
 from blog.models import (
     Tag,
     Post,
+    Comment,
     Category,
-    Comment
 )
 
 class TagAdmin(admin.ModelAdmin):

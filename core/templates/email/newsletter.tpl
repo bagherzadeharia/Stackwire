@@ -23,9 +23,11 @@ The latest from Stackwire
 
           <tr>
             <td style="padding: 28px 32px 16px; border-bottom: 1px solid #f4f4f5;">
-              <span style="display: inline-block; font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #09090b;">
-                stack<span style="color: #006bdf;">wire</span>
-              </span>
+              <a href="{{ site_url }}" style="text-decoration: none;">
+                <span style="display: inline-block; font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #09090b;">
+                  stack<span style="color: #006bdf;">wire</span>
+                </span>
+              </a>
               <p style="margin: 8px 0 0; font-size: 12px; color: #71717a;">
                 Engineering-first technical dispatch
               </p>

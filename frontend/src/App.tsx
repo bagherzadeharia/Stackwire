@@ -46,7 +46,7 @@ function extractActivationTokenFromPath(pathname: string): string | null {
 function extractResetPasswordTokenFromPath(pathname: string): string | null {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   const match = normalized.match(
-    /^\/(?:accounts\/(?:api\/v1\/)?)?(?:reset\/password|forgot-password)\/confirm\/([^/]+)$/
+    /^\/(?:accounts\/(?:api\/v1\/)?)?(?:reset-password|reset\/password|forgot-password)\/confirm\/([^/]+)$/
   );
   return match ? decodeURIComponent(match[1]) : null;
 }

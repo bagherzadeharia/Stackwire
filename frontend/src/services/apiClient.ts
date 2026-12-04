@@ -55,7 +55,7 @@ export interface APIConfig {
 
 export const defaultApiConfig: APIConfig = {
   mode: (import.meta.env?.VITE_API_MODE === 'live' ? 'live' : 'mock'),
-  baseUrl: import.meta.env?.VITE_DRF_BASE_URL || 'http://127.0.0.1:8000',
+  baseUrl: import.meta.env?.VITE_DRF_BASE_URL || '',
   blogPrefix: import.meta.env?.VITE_DRF_BLOG_PREFIX || '/blog/api/v1',
 };
 
@@ -1021,27 +1021,28 @@ class DRFApiService {
     }
 
     if (this.config.mode === 'live') {
-      const res = await this.liveFetch<Record<string, unknown> | string | undefined>(
+      const { data: res, response } = await this.liveFetchWithResponse<Record<string, unknown>>(
         `/accounts/api/v1/activation/confirm/${encodeURIComponent(cleanedToken)}`,
         { method: 'GET' },
         { skipAuthHeader: true, skipAuthRefresh: true }
       );
+      const { access, refresh } = this.extractTokensFromResponse(response, res);
+      if (!access || !refresh) {
+        throw new Error('Activation server did not return an authenticated session.');
+      }
+
+      this.setTokens({ access, refresh });
+      await this.getUserProfile();
+
       const message =
-        typeof res === 'string' && res.trim()
-          ? res
-          : res && typeof res === 'object' && typeof res.detail === 'string'
-          ? res.detail
-          : res && typeof res === 'object' && typeof res.message === 'string'
-          ? res.message
-          : 'Your account has been activated. You can now sign in.';
+        (typeof res.details === 'string' && res.details) ||
+        (typeof res.detail === 'string' && res.detail) ||
+        (typeof res.message === 'string' && res.message) ||
+        'Your account has been activated.';
       return { success: true, message };
     }
 
-    await new Promise((r) => setTimeout(r, 260));
-    return {
-      success: true,
-      message: 'Your account has been activated. You can now sign in.',
-    };
+    throw new Error('Account activation requires the live API.');
   }
 
   public async logout(): Promise<void> {
@@ -1191,27 +1192,15 @@ class DRFApiService {
         confirm_password: confirmed,
         new_password1: newPassword,
         new_password2: confirmed,
+        new_password_repeat: confirmed,
         password: newPassword,
       });
 
-      let res: Record<string, unknown> | undefined;
-      try {
-        res = await this.liveFetch<Record<string, unknown> | undefined>(
-          endpoint,
-          { method: 'POST', body },
-          { skipAuthHeader: true, skipAuthRefresh: true }
-        );
-      } catch (err) {
-        if (err instanceof Error && /method .* not allowed/i.test(err.message)) {
-          res = await this.liveFetch<Record<string, unknown> | undefined>(
-            endpoint,
-            { method: 'PUT', body },
-            { skipAuthHeader: true, skipAuthRefresh: true }
-          );
-        } else {
-          throw err;
-        }
-      }
+      const res = await this.liveFetch<Record<string, unknown> | undefined>(
+        endpoint,
+        { method: 'PUT', body },
+        { skipAuthHeader: true, skipAuthRefresh: true }
+      );
 
       return {
         success: true,
@@ -1227,6 +1216,26 @@ class DRFApiService {
       success: true,
       message: 'Your password has been reset. You can now sign in with your new password.',
     };
+  }
+
+  public async validatePasswordResetToken(token: string): Promise<void> {
+    const cleanedToken = token.trim();
+    if (!cleanedToken) {
+      throw new Error('Password reset token is missing or invalid.');
+    }
+    if (this.config.mode !== 'live') {
+      throw new Error('Password reset links cannot be verified while the API is in mock mode.');
+    }
+
+    const endpoint = `/accounts/api/v1/reset/password/confirm/${encodeURIComponent(cleanedToken)}/`;
+    const response = await this.liveFetch<{ valid?: boolean }>(
+      endpoint,
+      { method: 'GET' },
+      { skipAuthHeader: true, skipAuthRefresh: true }
+    );
+    if (response?.valid !== true) {
+      throw new Error('Invalid or expired password reset link.');
+    }
   }
 
   public async changePassword(

@@ -10,9 +10,12 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
-from decouple import config
 from datetime import timedelta
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
+from decouple import config
 from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -76,7 +79,8 @@ ROOT_URLCONF = 'core.urls'
 # Site Configurations
 
 SITE_ID = config("SITE_ID", cast=int, default=1)
-SITE_URL = config("SITE_URL", cast=str, default="http://127.0.0.1:8000/")
+SITE_URL = config("SITE_URL", cast=str)
+FRONTEND_URL = config("FRONTEND_URL", default=SITE_URL, cast=str).rstrip("/")
 
 # Summernote Configurations
 
@@ -131,7 +135,16 @@ if DEBUG:
         }
     }
 else:
-    pass
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": config("POSTGRES_DB", cast=str),
+            "USER": config("POSTGRES_USER", cast=str),
+            "PASSWORD": config("POSTGRES_PASSWORD", cast=str),
+            "HOST": config("POSTGRES_HOST", cast=str),
+            "PORT": 5432,
+        }
+    }
 
 # Cache
 # https://docs.djangoproject.com/en/5.2/topics/cache
@@ -162,7 +175,6 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -206,7 +218,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://www.django-rest-framework.org/api-guide/requests/
 
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'],
+    'DEFAULT_RENDERER_CLASSES': (
+        ['rest_framework.renderers.JSONRenderer']
+        if not DEBUG
+        else [
+            'rest_framework.renderers.JSONRenderer',
+            'rest_framework.renderers.BrowsableAPIRenderer',
+        ]
+    ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
@@ -273,11 +293,11 @@ SWAGGER_USE_COMPAT_RENDERERS = False
 # CORS Headers Settings
 # https://pypi.org/project/django-cors-headers/
 
-# CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-]
+CORS_ALLOWED_ORIGINS = config(
+    "CORS_ALLOWED_ORIGINS",
+    default="http://localhost:3000,http://127.0.0.1:3000",
+    cast=lambda value: [origin.strip() for origin in value.split(",") if origin.strip()],
+)
 # CORS_ALLOWED_ORIGIN_REGEXES = []
 CORS_ALLOW_METHODS = (
     "DELETE",
@@ -295,10 +315,11 @@ CORS_ALLOW_HEADERS = (
     "x-csrftoken",
     "x-requested-with",
 )
-CSRF_TRUSTED_ORIGINS = [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-]
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default="http://localhost:3000,http://127.0.0.1:3000",
+    cast=lambda value: [origin.strip() for origin in value.split(",") if origin.strip()],
+)
 
 # Celery Settings
 # https://docs.celeryq.dev/en/stable/django/first-steps-with-django.html
@@ -309,7 +330,7 @@ CELERY_TASK_TRACK_STARTED = True
 CELERY_BEAT_SCHEDULE = {
     "delete-unapproved-comments": {
         "task": "blog.tasks.delete_comments",
-        "schedule": crontab(hour=3, minute=0),
+        "schedule": crontab(hour=8, minute=0),
     },
     "landing-page-feed": {
         "task": "website.tasks.landing_page_feed",
@@ -336,3 +357,21 @@ LOGGING = {
 # Other Settings
 
 X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+
+# Security Configurations for Production Environment
+
+if config("USE_SSL_CONFIG", cast=bool, default=False):
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_PRELOAD = True
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    SECURE_REFERRER_POLICY = "strict-origin"
+    USE_X_FORWARDED_HOST = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

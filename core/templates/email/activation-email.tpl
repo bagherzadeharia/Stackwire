@@ -23,9 +23,11 @@ Activate your Stackwire account
 
           <tr>
             <td style="padding: 28px 32px 16px 32px; border-bottom: 1px solid #f4f4f5;">
-              <span style="display: inline-block; font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #09090b;">
-                stack<span style="color: #006bdf;">wire</span>
-              </span>
+              <a href="{{ site_url }}" style="text-decoration: none;">
+                <span style="display: inline-block; font-family: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #09090b;">
+                  stack<span style="color: #006bdf;">wire</span>
+                </span>
+              </a>
             </td>
           </tr>
 
@@ -42,7 +44,7 @@ Activate your Stackwire account
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 24px 0;">
                 <tr>
                   <td align="center" bgcolor="#006bdf" style="border-radius: 8px; background-color: #006bdf;">
-                    <a href="http://127.0.0.1:8000/accounts/api/v1/activation/confirm/{{ token }}"
+                    <a href="{{ site_url }}/activation/confirm/{{ token }}"
                        style="display: inline-block; padding: 12px 24px; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; font-weight: 600; line-height: 1; color: #ffffff; text-decoration: none; border-radius: 8px; background-color: #006bdf;">
                       Activate your account
                     </a>
@@ -55,7 +57,7 @@ Activate your Stackwire account
                   Button not working? Paste this link into your browser:
                 </p>
                 <p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #0055b8; word-break: break-all;">
-                  http://127.0.0.1:8000/accounts/api/v1/activation/confirm/{{ token }}
+                  {{ site_url }}/activation/confirm/{{ token }}
                 </p>
               </div>
             </td>
