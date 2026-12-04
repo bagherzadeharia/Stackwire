@@ -18,6 +18,7 @@ jobs:
 
           ALLOWED_HOSTS=${{ secrets.ALLOWED_HOSTS }}
           SITE_ID=${{ secrets.SITE_ID }}
+          SITE_URL=${{ secrets.SITE_URL }}
 
           EMAIL_USE_TLS=${{ secrets.EMAIL_USE_TLS }}
           EMAIL_HOST=${{ secrets.EMAIL_HOST }}
