@@ -24,16 +24,16 @@ from django.conf.urls.static import static
 from drf_yasg.renderers import SwaggerJSONRenderer
 
 schemaView = get_schema_view(
-   openapi.Info(
-      title="Stackwire API",
-      default_version='v1',
-      description="A REST API for Tech Blog that I'm Developing...",
-      terms_of_service="https://www.google.com/policies/terms/",
-      contact=openapi.Contact(email="aria.bagherzadeh@gmail.com"),
-      license=openapi.License(name="MIT License"),
-   ),
-   public=True,
-   permission_classes=(permissions.AllowAny,),
+    openapi.Info(
+        title="Stackwire API",
+        default_version='v1',
+        description="A REST API for Tech Blog that I'm Developing...",
+        terms_of_service="https://www.google.com/policies/terms/",
+        contact=openapi.Contact(email="aria.bagherzadeh@gmail.com"),
+        license=openapi.License(name="MIT License"),
+    ),
+    public=True,
+    permission_classes=(permissions.AllowAny,),
 )
 
 urlpatterns = [

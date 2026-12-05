@@ -17,6 +17,9 @@ RUN pip install --upgrade pip && \
 
 COPY --chown=admin:admin ./core /app
 
+RUN mkdir -p /app/.gunicorn && chown -R admin:admin /app/.gunicorn
+RUN chown -R admin:admin /app
+
 RUN chown -R admin:admin /opt/venv
 
 USER admin

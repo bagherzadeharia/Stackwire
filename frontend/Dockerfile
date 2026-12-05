@@ -12,9 +12,6 @@
 FROM node:22-alpine AS base
 WORKDIR /app
 
-# Install standard libc & build essentials if required by native dependencies
-RUN apk add --no-cache libc6-compat
-
 # Copy dependency manifests
 COPY package.json ./
 
@@ -50,8 +47,8 @@ RUN npm install
 COPY . .
 
 # Build-time environment variables for Vite bundle compilation
-ARG VITE_API_MODE=live
-ARG VITE_DRF_BASE_URL=
+ARG VITE_API_MODE=mock
+ARG VITE_DRF_BASE_URL=http://127.0.0.1:8000
 
 ENV VITE_API_MODE=${VITE_API_MODE}
 ENV VITE_DRF_BASE_URL=${VITE_DRF_BASE_URL}

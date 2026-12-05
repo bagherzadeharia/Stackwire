@@ -54,4 +54,82 @@ jobs:
           docker compose logs --tail=80 core
           free -m
 
-  # deploy:
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to production VPS
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: root
+          DEPLOY_PORT: 22
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          : "${DEPLOY_HOST:?Set the DEPLOY_HOST repository secret}"
+          : "${DEPLOY_USER:?Set the DEPLOY_USER repository secret}"
+          : "${DEPLOY_SSH_KEY:?Set the DEPLOY_SSH_KEY repository secret}"
+          : "${DEPLOY_KNOWN_HOSTS:?Set the DEPLOY_KNOWN_HOSTS repository secret}"
+          : "${DEPLOY_PATH:?Set the DEPLOY_PATH repository secret}"
+
+          if [[ ! "$DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]]; then
+            echo "DEPLOY_PATH must be an absolute path using only letters, numbers, '.', '_', '/', or '-'."
+            exit 1
+          fi
+
+          install -m 700 -d "$HOME/.ssh"
+          trap 'rm -f "$HOME/.ssh/deploy_key"' EXIT
+
+          # Strip CRLF (common when secrets are pasted from Windows) and ensure trailing newline
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+
+          # Fail early with a clear message if the key is malformed or passphrase-protected
+          ssh-keygen -y -P "" -f "$HOME/.ssh/deploy_key" >/dev/null \
+            || { echo "DEPLOY_SSH_KEY is invalid or has a passphrase."; exit 1; }
+
+          ssh \
+            -i "$HOME/.ssh/deploy_key" \
+            -p "${DEPLOY_PORT:-22}" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=20 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' DEPLOY_SHA='$DEPLOY_SHA' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+
+          if [[ "$(git branch --show-current)" != "main" ]]; then
+            echo "The deployment checkout must be on the main branch."
+            git status -sb
+            exit 1
+          fi
+          if ! git diff --quiet || ! git diff --cached --quiet; then
+            echo "The deployment checkout has local tracked changes:"
+            git status --short
+            exit 1
+          fi
+
+          git fetch origin main
+          git merge-base --is-ancestor "$DEPLOY_SHA" origin/main
+          git merge --ff-only "$DEPLOY_SHA"
+
+          docker compose -f docker-compose-prod.yml config -q
+          docker compose -f docker-compose-prod.yml up -d --build --remove-orphans
+          docker compose -f docker-compose-prod.yml ps
+          docker image prune -f
+          REMOTE
